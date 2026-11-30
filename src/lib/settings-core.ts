@@ -54,6 +54,20 @@ export const IMAGE_LABELS: Record<keyof ThemeImages, string> = {
   love: "With love banner", share: "Share memories banner", card: "Printed card portrait (tall)",
 };
 
+/** The guest website's menu, in order. `fixed` pages are always shown (guests need them). */
+export const GUEST_PAGES = [
+  { path: "/home", label: "Home", fixed: true },
+  { path: "/our-story", label: "The Beginning", fixed: false },
+  { path: "/celebration", label: "The Celebration", fixed: true },
+  { path: "/inner-circle", label: "The Inner Circle", fixed: false },
+  { path: "/attire", label: "Dressed for the Occasion", fixed: false },
+  { path: "/your-stay", label: "Your Stay", fixed: false },
+  { path: "/share", label: "Share Memories", fixed: false },
+  { path: "/with-love", label: "With Love", fixed: true },
+  { path: "/reservation", label: "Your Reservation", fixed: true },
+] as const;
+export type GuestPath = (typeof GUEST_PAGES)[number]["path"];
+
 export type Settings = {
   couple: { names: string; monogram: string; partner1: string; partner2: string; contact: string };
   when: string; where: string; cityState: string;
@@ -68,6 +82,8 @@ export type Settings = {
   menu: MenuConfig;
   theme: { preset: string; colors: Colors; fonts: FontPair; images: ThemeImages };
   media: { saveTheDate: string; engagement: string };
+  /** The couple's own names for menu items (blank = the standard name), and optional pages left out. */
+  nav: { labels: Partial<Record<GuestPath, string>>; hidden: GuestPath[] };
 };
 
 const NO_IMAGES: ThemeImages = { gate: "", home: "", story: "", storyPhoto: "", celebration: "", circle: "", attire: "", stay: "", love: "", share: "", card: "" };
@@ -89,6 +105,7 @@ export const DEFAULT_SETTINGS: Settings = {
   menu: MENU_PRESETS.plated3.menu,
   theme: { preset: "ivoryMerlot", ...THEME_PRESETS.ivoryMerlot, images: NO_IMAGES },
   media: { saveTheDate: "", engagement: "" },
+  nav: { labels: {}, hidden: [] },
 };
 
 // ---------- Cleaning what the admin page sends ----------
@@ -111,8 +128,16 @@ export function withDefaults(saved: Partial<Settings> | null | undefined): Setti
     menu: s.menu ?? d.menu,
     theme: { ...d.theme, ...s.theme, colors: { ...d.theme.colors, ...s.theme?.colors }, images: { ...d.theme.images, ...s.theme?.images } },
     media: { ...d.media, ...s.media },
+    nav: { labels: { ...s.nav?.labels }, hidden: s.nav?.hidden ?? [] },
   };
 }
+
+/** A page's name in this couple's menu. */
+export const pageLabel = (s: Settings, path: GuestPath) => s.nav.labels[path] || GUEST_PAGES.find((p) => p.path === path)!.label;
+
+/** The menu as [path, name] pairs, without pages the couple hid. */
+export const navItems = (s: Settings): [GuestPath, string][] =>
+  GUEST_PAGES.filter((p) => p.fixed || !s.nav.hidden.includes(p.path)).map((p) => [p.path, pageLabel(s, p.path)]);
 
 /**
  * Rebuilds settings from what the browser sent, keeping only known fields of the right shape.
@@ -121,7 +146,11 @@ export function withDefaults(saved: Partial<Settings> | null | undefined): Setti
 export function cleanSettings(raw: unknown, prev: Settings, canTheme: boolean): { settings?: Settings; error?: string } {
   const r = (raw ?? {}) as Record<string, unknown>;
   const o = (v: unknown) => (v ?? {}) as Record<string, unknown>;
-  const c = o(r.couple), rs = o(r.restricted), th = o(r.theme), md = o(r.media);
+  const c = o(r.couple), rs = o(r.restricted), th = o(r.theme), md = o(r.media), nv = o(r.nav);
+  const labels: Partial<Record<GuestPath, string>> = {};
+  for (const p of GUEST_PAGES) { const l = str(o(nv.labels)[p.path], 40); if (l && l !== p.label) labels[p.path] = l; }
+  const hiddenIn = Array.isArray(nv.hidden) ? nv.hidden : [];
+  const hidden = GUEST_PAGES.filter((p) => !p.fixed && hiddenIn.includes(p.path)).map((p) => p.path);
   const names = str(c.names, 80);
   if (!names) return { error: "Please enter the couple's names." };
   const domain = str(r.domain, 100).toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
@@ -147,6 +176,7 @@ export function cleanSettings(raw: unknown, prev: Settings, canTheme: boolean): 
     menu: m.menu!,
     theme: canTheme ? { preset: str(th.preset, 30), colors, fonts, images } : prev.theme,
     media: canTheme ? { saveTheDate: media(md.saveTheDate), engagement: media(md.engagement) } : prev.media,
+    nav: { labels, hidden },
   };
   return { settings };
 }

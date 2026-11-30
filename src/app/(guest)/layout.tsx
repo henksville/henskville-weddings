@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
+import { navItems } from "@/lib/settings-core";
 import { hasFeature } from "@/lib/plans";
 import { currentParty } from "@/lib/guests";
 import { guestSignOut } from "./actions";
@@ -30,9 +31,10 @@ async function Nav() {
   await connection();
   const p = await currentParty();
   if (!p || p.status === "pending") return <span />;
-  // Pages outside the client's package are left out of the menu (and 404 on their own).
-  const hide = hasFeature("uploads") ? [] : ["/share"];
-  return <GuestNav full={p.status === "attending"} hide={hide} />;
+  // The couple's own page names and hidden pages (Settings > Website pages). Pages outside the client's
+  // package are left out too (and 404 on their own).
+  const pages = navItems(await getSettings()).filter(([h]) => h !== "/share" || hasFeature("uploads"));
+  return <GuestNav pages={pages} full={p.status === "attending"} />;
 }
 
 async function Mono() {

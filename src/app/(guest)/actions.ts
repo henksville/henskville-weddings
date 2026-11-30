@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { fmtDue, pastDue } from "@/lib/deadline";
 import { q, one } from "@/lib/db";
 import { clientInfo } from "@/lib/auth";
@@ -27,6 +28,8 @@ export async function guestSignIn(_: GateState, fd: FormData): Promise<GateState
   await q("INSERT INTO guest_attempts (ip, ok) VALUES ($1,$2)", [ip, !!party]);
   if (!party) return { error: `That password was not recognised. Please check your invitation, or contact ${who}.` };
   await startGuestSession(party.id);
+  // The menu lives in the shared layout, which Next.js keeps between pages; redraw it.
+  revalidatePath("/", "layout");
   redirect(home(party.status));
 }
 
@@ -50,6 +53,8 @@ export async function submitRsvp(_: RsvpState, fd: FormData): Promise<RsvpState>
 
   if (!p.attending) {
     await q("UPDATE parties SET status='declined', guest_note=$2, rsvp_at=now(), rsvp_by=$3, updated_at=now() WHERE id=$1 AND status='pending'", [party.id, note || null, by]);
+    // The menu lives in the shared layout, which Next.js keeps between pages; redraw it.
+    revalidatePath("/", "layout");
     redirect("/with-love?thanks=1");
   }
 
@@ -84,6 +89,8 @@ export async function submitRsvp(_: RsvpState, fd: FormData): Promise<RsvpState>
       await q("UPDATE party_members SET menu=$2 WHERE id=$1", [m.id, JSON.stringify(clean)]);
     }
   }
+  // The menu lives in the shared layout, which Next.js keeps between pages; redraw it.
+  revalidatePath("/", "layout");
   redirect("/welcome");
 }
 
@@ -91,9 +98,13 @@ export async function guestSignOut() {
   const party = await currentParty();
   if (party?.preview) {
     await endPreview();
+    // The menu lives in the shared layout, which Next.js keeps between pages; redraw it.
+    revalidatePath("/", "layout");
     redirect(`/admin/guests/${party.id}`);
   }
   await endGuestSession();
+  // The menu lives in the shared layout, which Next.js keeps between pages; redraw it.
+  revalidatePath("/", "layout");
   redirect("/");
 }
 

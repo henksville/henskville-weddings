@@ -41,7 +41,7 @@ async function Body() {
         </ul>
         <p className="a-note">Time zone: {TZ}. To add a feature, contact Henskville support.</p>
       </section>
-      <SettingsEditor initial={settings} menuFeature={have.has("menu")} canTheme={can.editTheme(me.role)} menuLocked={(chosen?.n ?? 0) > 0 && !can.editTheme(me.role)} chosen={chosen?.n ?? 0} />
+      <SettingsEditor initial={settings} menuFeature={have.has("menu")} sharePage={have.has("uploads")} canTheme={can.editTheme(me.role)} menuLocked={(chosen?.n ?? 0) > 0 && !can.editTheme(me.role)} chosen={chosen?.n ?? 0} />
     </>
   );
 }

@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import { attendingGuest } from "@/lib/guest-page";
 import type { PartyMember } from "@/lib/content-defaults";
-import { photoBg } from "@/lib/settings-core";
+import { pageLabel, photoBg } from "@/lib/settings-core";
 
 export const metadata = { title: "The Inner Circle" };
 
-const Hero = ({ img = "" }: { img?: string }) => (
+const Hero = ({ img = "", title = "The Inner Circle" }: { img?: string; title?: string }) => (
   <div className="g-portrait">
-    <div className="g-portrait-in"><p className="eyebrow">Bridal party</p><h1>The Inner Circle</h1></div>
+    <div className="g-portrait-in"><p className="eyebrow">Bridal party</p><h1>{title}</h1></div>
     <div className="g-portrait-img" style={{ backgroundImage: photoBg(img) }} />
   </div>
 );
@@ -37,7 +37,7 @@ async function Body() {
   const { content: { party }, settings: s } = await attendingGuest();
   return (
     <>
-      <Hero img={s.theme.images.circle} />
+      <Hero img={s.theme.images.circle} title={pageLabel(s, "/inner-circle")} />
       <section className="g-section g-wide">
         <h2 className="center">{party.headings[0]}</h2>
         <Grid people={party.bridesmaids} letter="B" />

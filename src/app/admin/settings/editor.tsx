@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  COLOR_LABELS, FONT_PAIRS, IMAGE_LABELS, THEME_PRESETS, photoBg, themeVars,
+  COLOR_LABELS, FONT_PAIRS, GUEST_PAGES, IMAGE_LABELS, THEME_PRESETS, photoBg, themeVars,
   type Colors, type FontPair, type Settings, type ThemeImages,
 } from "@/lib/settings-core";
 import { MENU_PRESETS, courseRule, type Course } from "@/lib/menu";
@@ -9,7 +9,7 @@ import { shrink } from "../content/editor";
 import { uploadContentImage } from "../content/actions";
 import { saveSiteSettings } from "./actions";
 
-const TABS = [["couple", "Couple & dates"], ["menu", "Menu"], ["theme", "Look & feel"]] as const;
+const TABS = [["couple", "Couple & dates"], ["pages", "Website pages"], ["menu", "Menu"], ["theme", "Look & feel"]] as const;
 type Tab = (typeof TABS)[number][0];
 
 const Field = ({ label, value, onChange, type = "text", placeholder, hint }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string; hint?: string }) => (
@@ -19,7 +19,7 @@ const Field = ({ label, value, onChange, type = "text", placeholder, hint }: { l
   </label>
 );
 
-export function SettingsEditor({ initial, canTheme, menuLocked, chosen, menuFeature }: { initial: Settings; canTheme: boolean; menuLocked: boolean; chosen: number; menuFeature: boolean }) {
+export function SettingsEditor({ initial, canTheme, menuLocked, chosen, menuFeature, sharePage }: { initial: Settings; canTheme: boolean; menuLocked: boolean; chosen: number; menuFeature: boolean; sharePage: boolean }) {
   const [s, setS] = useState<Settings>(initial);
   const [tab, setTab] = useState<Tab>("couple");
   const [dirty, setDirty] = useState(false);
@@ -45,6 +45,7 @@ export function SettingsEditor({ initial, canTheme, menuLocked, chosen, menuFeat
       <div className="a-tabs">{TABS.filter(([k]) => k !== "menu" || menuFeature).map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}</div>
       <div className="c-body">
         {tab === "couple" && <CoupleTab s={s} up={up} />}
+        {tab === "pages" && <PagesTab s={s} up={up} sharePage={sharePage} />}
         {tab === "menu" && menuFeature && <MenuTab s={s} up={up} locked={menuLocked} chosen={chosen} />}
         {tab === "theme" && <ThemeTab s={s} up={up} canTheme={canTheme} setMsg={setMsg} setBusy={setBusy} />}
       </div>
@@ -93,6 +94,32 @@ function CoupleTab({ s, up }: P) {
       <p className="a-note">Mark which events are restricted under Site content &rarr; Events &amp; venues, and which guests are invited on Guests &amp; RSVPs.</p>
       <hr /><h3>Text messages</h3>
       <Field label="Text program name" value={s.smsProgram} onChange={(v) => up((d) => { d.smsProgram = v; })} hint="Shown on the SMS terms page." />
+    </>
+  );
+}
+
+/** The guest website's menu: rename any item, hide optional pages. */
+function PagesTab({ s, up, sharePage }: P & { sharePage: boolean }) {
+  return (
+    <>
+      <h3>Your website&rsquo;s menu</h3>
+      <p className="a-note">Rename the pages in your guests&rsquo; menu, or hide ones you don&rsquo;t need. Leave a name blank to use the standard one. Home, The Celebration, With Love and Your Reservation are always shown because guests need them.</p>
+      <div className="c-pages">
+        {GUEST_PAGES.filter((p) => p.path !== "/share" || sharePage).map((p) => {
+          const hidden = s.nav.hidden.includes(p.path);
+          return (
+            <div key={p.path} className="c-page-row">
+              <Field label={p.label} value={s.nav.labels[p.path] ?? ""} placeholder={p.label}
+                onChange={(v) => up((d) => { if (v.trim()) d.nav.labels[p.path] = v.slice(0, 40); else delete d.nav.labels[p.path]; })} />
+              {p.fixed ? <small className="a-note">Always shown</small> : (
+                <label className="a-check"><input type="checkbox" checked={!hidden}
+                  onChange={(e) => up((d) => { d.nav.hidden = e.target.checked ? d.nav.hidden.filter((h) => h !== p.path) : [...d.nav.hidden, p.path]; })} /> Show in the menu</label>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p className="a-note">A hidden page is only left out of the menu. To change what a page says, use Site content.</p>
     </>
   );
 }

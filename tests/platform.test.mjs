@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { featuresOf, hasFeature, packageOf, FEATURES } from "../src/lib/plans.ts";
-import { DEFAULT_SETTINGS, cleanSettings, cleanImage, themeVars, THEME_PRESETS } from "../src/lib/settings-core.ts";
+import { DEFAULT_SETTINGS, cleanSettings, cleanImage, navItems, themeVars, withDefaults, THEME_PRESETS } from "../src/lib/settings-core.ts";
 
 test("Essential (limited) has none of the Signature-only features", () => {
   const env = { HSK_PACKAGE: "limited" };
@@ -65,4 +65,24 @@ test("theme presets produce CSS variables for every colour and font", () => {
     assert.equal(Object.keys(v).length, 11);
     assert.ok(Object.values(v).every((x) => /^(#[0-9a-f]{6}|var\(--f-[a-z]+\))$/.test(x)), JSON.stringify(v));
   }
+});
+
+test("couples can rename menu items and hide optional pages, but not the ones guests need", () => {
+  const raw = { ...DEFAULT_SETTINGS, nav: {
+    labels: { "/inner-circle": "  Bridal Party ", "/home": "Home", "/nope": "x", "/your-stay": "y".repeat(60) },
+    hidden: ["/attire", "/reservation", "/nope"],
+  } };
+  const s = cleanSettings(raw, DEFAULT_SETTINGS, false).settings;
+  assert.equal(s.nav.labels["/inner-circle"], "Bridal Party");
+  assert.equal(s.nav.labels["/home"], undefined, "same as the standard name is not stored");
+  assert.equal(s.nav.labels["/nope"], undefined);
+  assert.equal(s.nav.labels["/your-stay"].length, 40);
+  assert.deepEqual(s.nav.hidden, ["/attire"], "fixed pages can't be hidden");
+  const items = navItems(s);
+  assert.ok(items.some(([p, l]) => p === "/inner-circle" && l === "Bridal Party"));
+  assert.ok(!items.some(([p]) => p === "/attire"));
+  assert.ok(items.some(([p]) => p === "/reservation"));
+  // Settings saved before this existed still give the standard menu.
+  const old = { ...DEFAULT_SETTINGS }; delete old.nav;
+  assert.equal(navItems(withDefaults(old)).length, 9);
 });

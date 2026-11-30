@@ -3,15 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export const PAGES = [
-  ["/home", "Home"], ["/our-story", "The Beginning"], ["/celebration", "The Celebration"], ["/inner-circle", "The Inner Circle"],
-  ["/attire", "Dressed for the Occasion"], ["/your-stay", "Your Stay"], ["/share", "Share Memories"], ["/with-love", "With Love"], ["/reservation", "Your Reservation"],
-] as const;
-
-export function GuestNav({ full, hide = [] }: { full: boolean; hide?: string[] }) {
+/** `pages` is the couple's menu from Settings (names and hidden pages). Guests who declined only see With Love. */
+export function GuestNav({ pages, full }: { pages: [string, string][]; full: boolean }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const items = (full ? PAGES : PAGES.filter(([h]) => h === "/with-love")).filter(([h]) => !hide.includes(h));
+  const items = full ? pages : pages.filter(([h]) => h === "/with-love");
   return (
     <nav className={`g-nav${open ? " open" : ""}`} aria-label="Wedding website">
       {items.length > 1 && <button className="g-burger" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>&#9776;</button>}
