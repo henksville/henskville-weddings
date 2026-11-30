@@ -39,12 +39,27 @@ async function makeRunner(): Promise<Runner> {
   };
 }
 
+/**
+ * Creates the tables (and fills a sales demo). Two servers starting at once can both try to create the same
+ * table and one gets "already exists"; the tables are there by then, so it simply runs the script again.
+ */
+async function setUp(r: Runner) {
+  try { await r.exec(SCHEMA); }
+  catch (e) {
+    const code = (e as { code?: string }).code;
+    if (code !== "23505" && code !== "42P07") throw e;
+    await new Promise((ok) => setTimeout(ok, 300));
+    await r.exec(SCHEMA);
+  }
+  await fillDemoIfEmpty(r.query);
+}
+
 /** Run a parameterised query ($1, $2 ...) and return the rows. Creates tables on first use. */
 export async function q<T = Row>(text: string, params: unknown[] = []): Promise<T[]> {
   try {
     state.runner ??= makeRunner();
     const r = await state.runner;
-    state.ready ??= r.exec(SCHEMA).then(() => fillDemoIfEmpty(r.query));
+    state.ready ??= setUp(r);
     await state.ready;
   } catch (e) {
     state.runner = null; state.ready = null; // retry on the next request instead of staying broken
