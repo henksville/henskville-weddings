@@ -2,6 +2,7 @@ import "server-only";
 import { neon } from "@neondatabase/serverless";
 import { SCHEMA } from "./schema";
 import { LOCAL_DATA_DIR } from "./local";
+import { fillDemoIfEmpty } from "./demo-fill";
 
 type Row = Record<string, unknown>;
 type Runner = { query: (text: string, params?: unknown[]) => Promise<Row[]>; exec: (text: string) => Promise<void> };
@@ -43,7 +44,7 @@ export async function q<T = Row>(text: string, params: unknown[] = []): Promise<
   try {
     state.runner ??= makeRunner();
     const r = await state.runner;
-    state.ready ??= r.exec(SCHEMA);
+    state.ready ??= r.exec(SCHEMA).then(() => fillDemoIfEmpty(r.query));
     await state.ready;
   } catch (e) {
     state.runner = null; state.ready = null; // retry on the next request instead of staying broken

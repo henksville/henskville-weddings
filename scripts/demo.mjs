@@ -2,9 +2,8 @@
 //   node scripts/demo.mjs essential    -> http://localhost:3001  (guest AMABELL-DEMO, admin demo@theodunzesdesigns.com / Essential-Demo-2027)
 //   node scripts/demo.mjs signature    -> http://localhost:3002  (guest KWACART-DEMO, admin demo@theodunzesdesigns.com / Signature-Demo-2027)
 // Each demo has its own embedded database (.data/demo-<plan>), build folder and cookies, and is filled
-// with the made-up demo couple the first time. To start a demo fresh, stop it and delete .data/demo-<plan>.
-import { spawn, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+// with the made-up demo couple the first time it is opened. To start a demo fresh, stop it and delete .data/demo-<plan>.
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 // Work from the repo folder, wherever this is started from.
@@ -33,12 +32,8 @@ const env = {
   PLATFORM_ADMIN_EMAILS: process.env.PLATFORM_ADMIN_EMAILS || "support@example.test",
 };
 
-if (!existsSync(`${env.LOCAL_DATA_DIR}/pglite`)) {
-  console.log(`Filling the ${plan} demo with the made-up couple…`);
-  const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/seed-demo.ts"], { env, stdio: "inherit" });
-  if (r.status !== 0) process.exit(r.status ?? 1);
-}
-
+// The demo fills itself with the made-up couple the first time it is opened (src/lib/demo-fill.ts),
+// the same way the live demos do.
 console.log(`\n${plan} demo: http://localhost:${port}`);
 const child = spawn("npx", ["next", "dev", "-p", String(port)], { env, stdio: "inherit", shell: process.platform === "win32" });
 child.on("exit", (code) => process.exit(code ?? 0));
