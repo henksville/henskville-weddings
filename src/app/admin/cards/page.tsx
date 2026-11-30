@@ -1,0 +1,78 @@
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { currentAdmin } from "@/lib/auth";
+import { lastFirstLabel } from "@/lib/guestcore";
+import { cardRequests } from "@/lib/cards-data";
+import { AdminNav } from "../nav";
+import { CardDownload, MailedButton } from "./forms";
+import { TZ } from "@/lib/tz";
+import { requireFeature } from "@/lib/features";
+
+export default function CardsPage() {
+  return (
+    <main className="a-wide">
+      <AdminNav active="cards" />
+      <h1>Printed invitations</h1>
+      <p className="a-note">Guests who said yes to a printed card when they replied. Each card is 5 &times; 7 inches, portrait, with your colour photo fading into the card, the dates of the events that guest is invited to and your city; no times or venues. PDFs print sharp at any size; images are 1500 &times; 2100 pixels.</p>
+      <Suspense fallback={<p className="a-note">Loading…</p>}><Body /></Suspense>
+    </main>
+  );
+}
+
+const when = (d: string) => new Date(d).toLocaleDateString("en-US", { timeZone: TZ, month: "short", day: "numeric" });
+
+async function Body() {
+  await connection();
+  requireFeature("cards");
+  const me = await currentAdmin("full");
+  if (!me) redirect("/admin/login");
+  const rows = await cardRequests();
+  const toMail = rows.filter((r) => !r.card_mailed_at);
+  const noAddress = rows.filter((r) => !r.address?.trim());
+
+  return (
+    <>
+      <div className="a-kpis">
+        <div className="a-kpi"><b>{rows.length}</b><span>Asked for a card</span></div>
+        <div className="a-kpi"><b>{toMail.length}</b><span>To print and mail</span></div>
+        <div className="a-kpi"><b>{rows.length - toMail.length}</b><span>Mailed</span></div>
+        <div className="a-kpi"><b>{noAddress.length}</b><span>Missing an address</span></div>
+      </div>
+
+      <section className="a-panel">
+        <h2>Download</h2>
+        <p className="a-note">One PDF with a page per guest, ready for a print shop or your own printer (print at actual size on 5 &times; 7 card stock). The mailing list is a spreadsheet for envelopes or address labels.</p>
+        <CardDownload all />
+        <div className="a-row-actions" style={{ marginTop: ".8rem" }}>
+          <a className="a-btn ghost" href="/admin/cards/mailing-list">Download mailing list (.csv)</a>
+          {toMail.length > 0 && <MailedButton ids={toMail.map((r) => r.id)} mailed={false} label={`Mark all ${toMail.length} as mailed`} />}
+        </div>
+      </section>
+
+      <section className="a-panel">
+        <h2>Guests</h2>
+        <div className="a-table-wrap">
+          <table className="a-table">
+            <thead><tr><th>Guest</th><th>Mail to</th><th>Events</th><th>Card</th><th>Status</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td data-label="Guest"><Link href={`/admin/guests/${r.id}`}>{lastFirstLabel(r.people ?? []) || r.label}</Link></td>
+                  <td data-label="Mail to" className="a-pre">{r.address || <span className="a-err">No address yet</span>}</td>
+                  <td data-label="Events">{r.ceremony ? "All events" : "All except restricted"}</td>
+                  <td data-label="Card"><a href={`/admin/cards/file?id=${r.id}&format=pdf`}>PDF</a> &middot; <a href={`/admin/cards/file?id=${r.id}&format=png`}>Image</a></td>
+                  <td data-label="Status">{r.card_mailed_at
+                    ? <><span className="a-pill attending">Mailed {when(r.card_mailed_at)}</span> <MailedButton ids={[r.id]} mailed label="Undo" /></>
+                    : <MailedButton ids={[r.id]} mailed={false} />}</td>
+                </tr>
+              ))}
+              {!rows.length && <tr><td colSpan={5} className="a-note">No one has asked for a printed card yet. Guests choose this when they reply.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  );
+}

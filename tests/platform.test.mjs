@@ -1,0 +1,68 @@
+// Package rules and client settings: what each client gets, and what the couple can and cannot change.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { featuresOf, hasFeature, packageOf, FEATURES } from "../src/lib/plans.ts";
+import { DEFAULT_SETTINGS, cleanSettings, cleanImage, themeVars, THEME_PRESETS } from "../src/lib/settings-core.ts";
+
+test("Essential (limited) has none of the Signature-only features", () => {
+  const env = { HSK_PACKAGE: "limited" };
+  assert.equal(packageOf(env), "limited");
+  for (const f of Object.keys(FEATURES)) assert.equal(hasFeature(f, env), false, f);
+});
+
+test("Signature (full) has every feature", () => {
+  const env = { HSK_PACKAGE: "full" };
+  for (const f of Object.keys(FEATURES)) assert.equal(hasFeature(f, env), true, f);
+});
+
+test("a missing or unknown package is treated as the smaller one", () => {
+  assert.equal(packageOf({}), "limited");
+  assert.equal(packageOf({ HSK_PACKAGE: "FULL " }), "limited");
+  assert.equal(featuresOf({}).size, 0);
+});
+
+test("add-ons switch on single features, and unknown add-ons are ignored", () => {
+  const env = { HSK_PACKAGE: "limited", HSK_ADDONS: "cards, sms,teleport" };
+  assert.deepEqual([...featuresOf(env)].sort(), ["cards", "sms"]);
+  assert.equal(hasFeature("gifts", env), false);
+});
+
+const input = (patch = {}) => ({ ...structuredClone(DEFAULT_SETTINGS), ...patch });
+
+test("the couple can change their facts but not the look", () => {
+  const raw = input({ couple: { ...DEFAULT_SETTINGS.couple, names: "Kim & Lee" } });
+  raw.theme.colors.bg = "#000000";
+  const r = cleanSettings(raw, DEFAULT_SETTINGS, false);
+  assert.equal(r.settings.couple.names, "Kim & Lee");
+  assert.deepEqual(r.settings.theme, DEFAULT_SETTINGS.theme, "theme kept as it was");
+  const p = cleanSettings(raw, DEFAULT_SETTINGS, true);
+  assert.equal(p.settings.theme.colors.bg, "#000000", "Henskville support can change it");
+});
+
+test("settings are validated", () => {
+  assert.match(cleanSettings(input({ couple: { ...DEFAULT_SETTINGS.couple, names: " " } }), DEFAULT_SETTINGS, false).error, /names/);
+  assert.match(cleanSettings(input({ domain: "not a domain" }), DEFAULT_SETTINGS, false).error, /domain/);
+  assert.match(cleanSettings(input({ contactEmail: "nope" }), DEFAULT_SETTINGS, false).error, /email/);
+  assert.equal(cleanSettings(input({ domain: "https://Kim-Lee.com/rsvp" }), DEFAULT_SETTINGS, false).settings.domain, "kim-lee.com");
+  const bad = input();
+  bad.theme.colors.bg = "red; } body { display:none";
+  bad.theme.fonts = "comic";
+  const r = cleanSettings(bad, DEFAULT_SETTINGS, true).settings;
+  assert.equal(r.theme.colors.bg, DEFAULT_SETTINGS.theme.colors.bg, "colours must be #rrggbb, so they are safe in CSS");
+  assert.equal(r.theme.fonts, DEFAULT_SETTINGS.theme.fonts);
+});
+
+test("theme images must be our own uploads", () => {
+  assert.equal(cleanImage("/files/content/0b6c1c7e-1111-4222-8333-444455556666.jpg"), "/files/content/0b6c1c7e-1111-4222-8333-444455556666.jpg");
+  assert.equal(cleanImage("https://evil.example/x.jpg"), "");
+  assert.equal(cleanImage("/files/content/../../secrets"), "");
+  assert.equal(cleanImage("/files/guests/a/b.jpg"), "", "guest uploads can't become public theme images");
+});
+
+test("theme presets produce CSS variables for every colour and font", () => {
+  for (const p of Object.values(THEME_PRESETS)) {
+    const v = themeVars({ ...p, preset: "", images: DEFAULT_SETTINGS.theme.images });
+    assert.equal(Object.keys(v).length, 11);
+    assert.ok(Object.values(v).every((x) => /^(#[0-9a-f]{6}|var\(--f-[a-z]+\))$/.test(x)), JSON.stringify(v));
+  }
+});

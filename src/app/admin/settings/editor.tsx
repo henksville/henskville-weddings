@@ -1,0 +1,201 @@
+"use client";
+import { useEffect, useState } from "react";
+import {
+  COLOR_LABELS, FONT_PAIRS, IMAGE_LABELS, THEME_PRESETS, photoBg, themeVars,
+  type Colors, type FontPair, type Settings, type ThemeImages,
+} from "@/lib/settings-core";
+import { MENU_PRESETS, courseRule, type Course } from "@/lib/menu";
+import { shrink } from "../content/editor";
+import { uploadContentImage } from "../content/actions";
+import { saveSiteSettings } from "./actions";
+
+const TABS = [["couple", "Couple & dates"], ["menu", "Menu"], ["theme", "Look & feel"]] as const;
+type Tab = (typeof TABS)[number][0];
+
+const Field = ({ label, value, onChange, type = "text", placeholder, hint }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string; hint?: string }) => (
+  <label className="c-field"><span>{label}</span>
+    <input type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+    {hint && <small className="a-note">{hint}</small>}
+  </label>
+);
+
+export function SettingsEditor({ initial, canTheme, menuLocked, chosen, menuFeature }: { initial: Settings; canTheme: boolean; menuLocked: boolean; chosen: number; menuFeature: boolean }) {
+  const [s, setS] = useState<Settings>(initial);
+  const [tab, setTab] = useState<Tab>("couple");
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok?: string; err?: string }>({});
+
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const up = (f: (d: Settings) => void) => { const d = structuredClone(s); f(d); setS(d); setDirty(true); setMsg({}); };
+  const save = async () => {
+    setBusy(true);
+    const r = await saveSiteSettings(JSON.stringify(s));
+    setBusy(false);
+    if (r.ok) { setDirty(false); setMsg({ ok: "Saved." }); } else setMsg({ err: r.error });
+  };
+
+  return (
+    <div className="a-panel">
+      <div className="a-tabs">{TABS.filter(([k]) => k !== "menu" || menuFeature).map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}</div>
+      <div className="c-body">
+        {tab === "couple" && <CoupleTab s={s} up={up} />}
+        {tab === "menu" && menuFeature && <MenuTab s={s} up={up} locked={menuLocked} chosen={chosen} />}
+        {tab === "theme" && <ThemeTab s={s} up={up} canTheme={canTheme} setMsg={setMsg} setBusy={setBusy} />}
+      </div>
+      <div className="c-save">
+        <button className="a-btn" onClick={save} disabled={busy || !dirty}>{busy ? "Working…" : dirty ? "Save changes" : "All changes saved"}</button>
+        {msg.ok && <span className="a-ok">{msg.ok}</span>}
+        {msg.err && <span className="a-err" role="alert">{msg.err}</span>}
+      </div>
+    </div>
+  );
+}
+
+type P = { s: Settings; up: (f: (d: Settings) => void) => void };
+
+function CoupleTab({ s, up }: P) {
+  return (
+    <>
+      <h3>The couple</h3>
+      <div className="c-grid">
+        <Field label="Names as shown" value={s.couple.names} onChange={(v) => up((d) => { d.couple.names = v; })} placeholder="Ada & Tobi" />
+        <Field label="Monogram" value={s.couple.monogram} onChange={(v) => up((d) => { d.couple.monogram = v; })} placeholder="A & T" />
+        <Field label="First full name (printed card)" value={s.couple.partner1} onChange={(v) => up((d) => { d.couple.partner1 = v; })} />
+        <Field label="Second full name (printed card)" value={s.couple.partner2} onChange={(v) => up((d) => { d.couple.partner2 = v; })} />
+        <Field label="Who guests should contact" value={s.couple.contact} onChange={(v) => up((d) => { d.couple.contact = v; })} placeholder="Ada or Tobi" hint="Used in sentences like “please contact Ada or Tobi”." />
+        <Field label="Contact email" type="email" value={s.contactEmail} onChange={(v) => up((d) => { d.contactEmail = v; })} />
+      </div>
+      <hr /><h3>Dates and place</h3>
+      <div className="c-grid">
+        <Field label="Dates as shown" value={s.when} onChange={(v) => up((d) => { d.when = v; })} placeholder="September 18–19, 2027" />
+        <Field label="City as shown" value={s.where} onChange={(v) => up((d) => { d.where = v; })} placeholder="Kansas City" />
+        <Field label="City and state (printed card)" value={s.cityState} onChange={(v) => up((d) => { d.cityState = v; })} placeholder="Kansas City, MO" />
+        <Field label="First event starts (countdown)" type="datetime-local" value={s.firstEvent.slice(0, 16)}
+          onChange={(v) => up((d) => { d.firstEvent = v ? `${v}:00${s.firstEvent.slice(19) || "-05:00"}` : d.firstEvent; })} hint="Local time of the wedding." />
+        <Field label="Guests can sign in until" type="date" value={s.accessEnds} onChange={(v) => up((d) => { d.accessEnds = v; })} hint="Usually a week after the wedding." />
+        <Field label="Website address" value={s.domain} onChange={(v) => up((d) => { d.domain = v; })} placeholder="ournames.com" />
+      </div>
+      <hr /><h3>Guests</h3>
+      <label className="a-check"><input type="checkbox" checked={s.adultsOnly} onChange={(e) => up((d) => { d.adultsOnly = e.target.checked; })} /> Adults-only celebration (said on invitations, the RSVP and the printed card)</label>
+      <label className="a-check"><input type="checkbox" checked={s.restricted.enabled} onChange={(e) => up((d) => { d.restricted.enabled = e.target.checked; })} /> One event is only for some guests (for example the church ceremony)</label>
+      {s.restricted.enabled && (
+        <div className="c-grid">
+          <Field label="Name of that event" value={s.restricted.name} onChange={(v) => up((d) => { d.restricted.name = v; })} placeholder="Church ceremony" />
+          <Field label="Seats (0 = no limit)" type="number" value={String(s.restricted.limit)} onChange={(v) => up((d) => { d.restricted.limit = Number(v) || 0; })} />
+        </div>
+      )}
+      <p className="a-note">Mark which events are restricted under Site content &rarr; Events &amp; venues, and which guests are invited on Guests &amp; RSVPs.</p>
+      <hr /><h3>Text messages</h3>
+      <Field label="Text program name" value={s.smsProgram} onChange={(v) => up((d) => { d.smsProgram = v; })} hint="Shown on the SMS terms page." />
+    </>
+  );
+}
+
+function MenuTab({ s, up, locked, chosen }: P & { locked: boolean; chosen: number }) {
+  const m = s.menu;
+  const setCourse = (i: number, f: (c: Course) => void) => up((d) => { f(d.menu.courses[i]); });
+  return (
+    <fieldset disabled={locked} className="c-fieldset">
+      {locked && <p className="a-warn">{chosen} guest{chosen === 1 ? " has" : "s have"} already chosen from this menu, so it is locked. Contact Henskville support if it must change.</p>}
+      <label className="a-check"><input type="checkbox" checked={m.enabled} onChange={(e) => up((d) => { d.menu.enabled = e.target.checked; })} /> Guests choose their meal when they reply</label>
+      {m.enabled && <>
+        <div className="a-row-actions">
+          <span className="a-note">Start from:</span>
+          {Object.entries(MENU_PRESETS).filter(([k]) => k !== "none").map(([k, p]) => (
+            <button key={k} className="a-link" onClick={() => { if (confirm(`Replace the menu with “${p.label}”?`)) up((d) => { d.menu = structuredClone(p.menu); }); }}>{p.label}</button>
+          ))}
+        </div>
+        <Field label="Menu title" value={m.title} onChange={(v) => up((d) => { d.menu.title = v; })} placeholder="Reception menu" />
+        {m.courses.map((c, i) => (
+          <div className="c-row" key={i}>
+            <div className="c-grid">
+              <Field label="Course" value={c.label} onChange={(v) => setCourse(i, (x) => { x.label = v; })} />
+              <Field label="Least choices" type="number" value={String(c.min)} onChange={(v) => setCourse(i, (x) => { x.min = Math.max(0, Number(v) || 0); })} />
+              <Field label="Most choices" type="number" value={String(c.max)} onChange={(v) => setCourse(i, (x) => { x.max = Math.max(1, Number(v) || 1); })} />
+            </div>
+            <label className="c-field"><span>Options, one per line</span>
+              <textarea rows={Math.max(3, c.options.length + 1)} value={c.options.join("\n")} onChange={(e) => setCourse(i, (x) => { x.options = e.target.value.split("\n"); })} /></label>
+            <p className="a-note">Guests see: {courseRule({ ...c, options: c.options.filter((o) => o.trim()) })}</p>
+            <div className="a-row-actions">
+              <button className="a-link" disabled={i === 0} onClick={() => up((d) => { const a = d.menu.courses; [a[i - 1], a[i]] = [a[i], a[i - 1]]; })}>&uarr;</button>
+              <button className="a-link" disabled={i === m.courses.length - 1} onClick={() => up((d) => { const a = d.menu.courses; [a[i + 1], a[i]] = [a[i], a[i + 1]]; })}>&darr;</button>
+              <button className="a-link danger" onClick={() => { if (confirm(`Delete ${c.label || "this course"}?`)) up((d) => { d.menu.courses.splice(i, 1); }); }}>Delete</button>
+            </div>
+          </div>
+        ))}
+        {m.courses.length < 8 && <button className="a-btn ghost" onClick={() => up((d) => { d.menu.courses.push({ key: "", label: "New course", options: [], min: 1, max: 1 }); })}>+ Add a course</button>}
+      </>}
+    </fieldset>
+  );
+}
+
+function ThemeTab({ s, up, canTheme, setMsg, setBusy }: P & { canTheme: boolean; setMsg: (m: { ok?: string; err?: string }) => void; setBusy: (b: boolean) => void }) {
+  const t = s.theme;
+  const upload = async (k: keyof ThemeImages, file: File) => {
+    setBusy(true); setMsg({});
+    try {
+      const fd = new FormData();
+      fd.append("file", new File([await shrink(file, k === "card" ? 2000 : 2200)], "photo.jpg", { type: "image/jpeg" }));
+      const r = await uploadContentImage(fd);
+      if (r.error) setMsg({ err: r.error }); else up((d) => { d.theme.images[k] = r.url!; });
+    } catch (e) { setMsg({ err: (e as Error).message }); } finally { setBusy(false); }
+  };
+  return (
+    <fieldset disabled={!canTheme} className="c-fieldset">
+      {!canTheme && <p className="a-warn">Henskville sets up the look from your inspiration board. Ask us for any change; you can see the current choices here.</p>}
+      <div className="t-preview" style={themeVars(t) as React.CSSProperties}>
+        <div className="t-preview-mono">{s.couple.monogram}</div>
+        <div className="t-preview-names">{s.couple.names}</div>
+        <div className="t-preview-date">{s.when} &middot; {s.where}</div>
+        <span className="t-preview-btn">Open my invitation</span>
+      </div>
+      <h3>Theme</h3>
+      <div className="a-row-actions">
+        {Object.entries(THEME_PRESETS).map(([k, p]) => (
+          <button key={k} className={t.preset === k ? "a-btn" : "a-btn ghost"} onClick={() => up((d) => { d.theme.preset = k; d.theme.colors = { ...p.colors }; d.theme.fonts = p.fonts; })}>{p.label}</button>
+        ))}
+      </div>
+      <h3>Colours</h3>
+      <div className="c-colors">
+        {(Object.keys(COLOR_LABELS) as (keyof Colors)[]).map((k) => (
+          <span className="c-color" key={k}>
+            <input type="color" value={t.colors[k]} aria-label={COLOR_LABELS[k]} onChange={(e) => up((d) => { d.theme.colors[k] = e.target.value; d.theme.preset = "custom"; })} />
+            <small>{COLOR_LABELS[k]}</small>
+          </span>
+        ))}
+      </div>
+      <h3>Fonts</h3>
+      <select value={t.fonts} onChange={(e) => up((d) => { d.theme.fonts = e.target.value as FontPair; })}>
+        {(Object.keys(FONT_PAIRS) as FontPair[]).map((k) => <option key={k} value={k}>{FONT_PAIRS[k].label}</option>)}
+      </select>
+      <h3>Photos</h3>
+      <p className="a-note">Leave a slot empty to show a soft panel in the theme colours. The password page background can be seen before guests sign in.</p>
+      <div className="c-people">
+        {(Object.keys(IMAGE_LABELS) as (keyof ThemeImages)[]).map((k) => (
+          <div className="c-person" key={k}>
+            <div className="c-photo" style={{ backgroundImage: photoBg(t.images[k]), backgroundSize: "cover", backgroundPosition: "center" }} />
+            <div className="c-person-f">
+              <b>{IMAGE_LABELS[k]}</b>
+              <div className="a-row-actions">
+                <label className="a-btn ghost c-pick">{t.images[k] ? "Replace" : "Upload"}<input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(k, f); }} /></label>
+                {t.images[k] && <button className="a-link" onClick={() => up((d) => { d.theme.images[k] = ""; })}>Remove</button>}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <h3>Videos</h3>
+      <p className="a-note">A link to an .mp4 file (for example in Vercel Blob storage). Leave empty to hide the video button.</p>
+      <div className="c-grid">
+        <Field label="Save-the-date video" value={s.media.saveTheDate} onChange={(v) => up((d) => { d.media.saveTheDate = v; })} placeholder="https://…/save-the-date.mp4" />
+        <Field label="Engagement video" value={s.media.engagement} onChange={(v) => up((d) => { d.media.engagement = v; })} placeholder="https://…/engagement.mp4" />
+      </div>
+    </fieldset>
+  );
+}

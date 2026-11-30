@@ -1,0 +1,90 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { q, one } from "@/lib/db";
+import { audit, currentAdmin } from "@/lib/auth";
+import { enqueue, processQueue, type MsgKind } from "@/lib/queue";
+import { smsReady } from "@/lib/sms";
+import { saveReminderSettings } from "@/lib/reminders";
+import { cleanWindow } from "@/lib/deadline";
+import { HOURLY_LIMIT } from "@/lib/templates";
+import { updateError, type Channel } from "@/lib/templates";
+import { getSettings } from "@/lib/settings";
+import { brandOf } from "@/lib/settings-core";
+import { hasFeature } from "@/lib/plans";
+import { requireFeature } from "@/lib/features";
+import { demoBlocked } from "@/lib/demo";
+
+export type InviteState = { ok?: boolean; error?: string; message?: string } | undefined;
+
+async function sender() {
+  const me = await currentAdmin("full");
+  if (!me) redirect("/admin/login");
+  if (me.role === "planner") throw new Error("Only Owners and Admins can send invitations.");
+  return me;
+}
+
+export async function queueMessages(_: InviteState, fd: FormData): Promise<InviteState> {
+  const me = await sender();
+  const blocked = demoBlocked();
+  if (blocked) return { error: `${blocked} Invitations, reminders and updates are not sent from a demo.` };
+  let ids: string[] = [];
+  try { ids = JSON.parse(String(fd.get("ids") || "[]")).filter((x: unknown) => typeof x === "string"); } catch {}
+  const k = String(fd.get("kind"));
+  const kind: MsgKind = k === "reminder" || k === "update" ? k : "invite";
+  const channels = (["email", "sms"] as Channel[]).filter((c) => fd.get(c) === "on");
+  if (!ids.length) return { error: "Please tick at least one guest." };
+  if (!channels.length) return { error: "Please choose email, text message, or both." };
+  if (channels.includes("sms") && !hasFeature("sms")) return { error: "Text messages are not part of this package." };
+  if (channels.includes("sms") && !smsReady() && process.env.NODE_ENV === "production") {
+    return { error: "Text messages are not connected yet. Add the Twilio settings in Vercel once your number is approved, or send by email only." };
+  }
+  let updateId: string | null = null;
+  if (kind === "update") {
+    const u = { subject: String(fd.get("subject") || ""), body: String(fd.get("body") || ""), sms: String(fd.get("smsBody") || ""), includePassword: fd.get("includePassword") === "on" };
+    const err = updateError(brandOf(await getSettings()), u, channels);
+    if (err) return { error: err };
+    const row = await one<{ id: string }>(
+      "INSERT INTO updates (subject, body, sms, include_password, channels, created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
+      [channels.includes("email") ? u.subject.trim() : null, channels.includes("email") ? u.body.trim() : null, channels.includes("sms") ? u.sms.trim() : null, u.includePassword, channels.join("+"), me.email]);
+    updateId = row!.id;
+  }
+  const r = await enqueue(ids, channels, kind, me.email, fd.get("resend") === "on", updateId, cleanWindow(fd.get("window")));
+  if (updateId && !r.queued) await q("DELETE FROM updates WHERE id=$1", [updateId]); // nobody to send it to
+  await audit(me, "messages.queued", { kind, channels: channels.join("+"), queued: r.queued });
+  const sent = r.queued ? await processQueue() : { email: 0, sms: 0 };
+  revalidatePath("/admin/invites");
+  const skipped = Object.entries(r.skipped).map(([why, n]) => `${n} ${why.toLowerCase()}`).join(", ");
+  return {
+    ok: r.queued > 0,
+    message: `Queued ${r.queued} message${r.queued === 1 ? "" : "s"}. Sent ${sent.email + sent.sms} now; the rest go out automatically, up to ${HOURLY_LIMIT} emails and ${HOURLY_LIMIT} texts an hour.` +
+      (skipped ? ` Skipped: ${skipped}.` : ""),
+  };
+}
+
+/** Turns the automatic RSVP reminders on or off for everyone. */
+export async function setAutoReminders(fd: FormData) {
+  requireFeature("autoReminders");
+  const me = await sender();
+  const auto = fd.get("auto") === "on";
+  await saveReminderSettings({ auto }, me.email);
+  await audit(me, auto ? "reminders.auto_on" : "reminders.auto_off", {});
+  revalidatePath("/admin/invites");
+}
+
+export async function sendNow(): Promise<InviteState> {
+  const me = await sender();
+  if (demoBlocked()) return { error: demoBlocked()! };
+  const sent = await processQueue();
+  await audit(me, "messages.sent_now", sent);
+  revalidatePath("/admin/invites");
+  return { ok: true, message: `Sent ${sent.email} email${sent.email === 1 ? "" : "s"} and ${sent.sms} text${sent.sms === 1 ? "" : "s"}. The hourly limit applies.` };
+}
+
+export async function cancelQueued(): Promise<InviteState> {
+  const me = await sender();
+  const rows = await q<{ id: string }>("UPDATE messages SET status='cancelled' WHERE status='queued' RETURNING id");
+  await audit(me, "messages.cancelled", { count: rows.length });
+  revalidatePath("/admin/invites");
+  return { ok: true, message: `Cancelled ${rows.length} waiting message${rows.length === 1 ? "" : "s"}.` };
+}

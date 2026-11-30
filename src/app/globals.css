@@ -1,0 +1,56 @@
+:root {
+  /* Defaults (the Ivory & Merlot theme). The root layout overrides these with the client's theme. */
+  --c-bg: #f5f1e8;
+  --c-surface: #e9dfc9;
+  --c-accent: #a88b5a;
+  --c-primary: #454a38;
+  --c-highlight: #5c1f26;
+  --c-ink: #2a2521;
+  --c-muted: #6b6257;
+  --c-line: #d9ccb1;
+  /* Derived shades, so every theme gets matching dark panels and seal colours. */
+  --c-dark: color-mix(in srgb, var(--c-highlight) 75%, black);
+  --c-light-text: color-mix(in srgb, var(--c-surface) 80%, white);
+  --font-display: var(--f-bodoni);
+  --font-serif: var(--f-cormorant);
+  --font-script: var(--f-pinyon);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main { flex: 1; }
+h1, h2, h3 { font-family: var(--font-display), Didot, Georgia, serif; font-weight: 400; line-height: 1.2; }
+a { color: var(--c-highlight); }
+
+.eyebrow { letter-spacing: .32em; text-transform: uppercase; font-size: .78rem; color: var(--c-highlight); margin: 0 0 .8rem; }
+.rule { display: flex; align-items: center; gap: 1rem; margin: 1.6rem auto; max-width: 18rem; }
+.rule::before, .rule::after { content: ""; height: 1px; background: var(--c-accent); flex: 1; }
+.rule i { width: 8px; height: 8px; background: var(--c-highlight); transform: rotate(45deg); }
+
+.soon { min-height: 82vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 3rem 1.5rem; }
+.soon .mono { font-family: var(--font-display), serif; letter-spacing: .3em; color: var(--c-accent); font-size: 1.1rem; }
+.soon h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); margin: .4rem 0; }
+.soon .date { letter-spacing: .28em; text-transform: uppercase; font-size: .85rem; color: var(--c-muted); }
+.soon p.note { font-style: italic; font-size: 1.3rem; margin-top: 1.4rem; }
+
+.doc { max-width: 46rem; margin: 0 auto; padding: 4rem 1.5rem 3rem; }
+.doc h1 { font-size: 2.4rem; margin: 0 0 .3rem; }
+.doc h2 { font-size: 1.4rem; margin: 2.2rem 0 .5rem; }
+.doc .meta { color: var(--c-muted); font-size: 1rem; }
+.doc ul { padding-left: 1.2rem; }
+.doc li { margin: .3rem 0; }
+.doc .box { background: #fff; border: 1px solid var(--c-line); border-left: 3px solid var(--c-highlight); padding: 1rem 1.2rem; margin: 1.2rem 0; }
+.doc .back { display: inline-block; margin-bottom: 1.6rem; font-size: 1rem; }
+
+.foot { border-top: 2px solid var(--c-highlight); padding: 1.4rem 1.5rem; text-align: center; font-size: .95rem; color: var(--c-muted); }
+.foot nav { display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap; margin-top: .4rem; }
