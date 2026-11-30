@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { Suspense } from "react";
 import { Allura, Bodoni_Moda, Cinzel, Cormorant_Garamond, EB_Garamond, Great_Vibes, Lora, Parisienne, Pinyon_Script, Playfair_Display, Raleway } from "next/font/google";
 import { getSettings } from "@/lib/settings";
 import { themeVars } from "@/lib/settings-core";
+import { fillFromHandoffIfEmpty } from "@/lib/handoff";
 import "./globals.css";
 
 // Every font a theme can choose. Each only downloads in the browser when the chosen theme uses it.
@@ -35,6 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The client's colours and fonts. globals.css holds the same defaults, so pages look right while this streams in. */
 async function Theme() {
   await connection();
+  // A newly built client site fills itself from the couple's details on first use (once; no-op afterwards).
+  if (process.env.HANDOFF_URL) after(() => fillFromHandoffIfEmpty().catch((e) => console.error(e)));
   const vars = themeVars((await getSettings()).theme);
   const css = `:root{${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";")}}`;
   return <style dangerouslySetInnerHTML={{ __html: css }} />;

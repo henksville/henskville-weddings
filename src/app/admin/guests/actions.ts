@@ -6,7 +6,8 @@ import { audit, currentAdmin } from "@/lib/auth";
 import { newPartyPassword, revealPw } from "@/lib/guests";
 import { ensureTitle } from "@/lib/titles-db";
 import { addDays, fmtDue, remindersDueBy, todayCentral } from "@/lib/deadline";
-import { cleanEmail, cleanTitle, normalisePhone, parseCsv, parseXlsx, partyLabel, rowsToParties } from "@/lib/guestcore";
+import { cleanEmail, cleanTitle, normalisePhone, partyLabel } from "@/lib/guestcore";
+import { createParty, importGuestRows, readGuestSheet } from "@/lib/guest-import";
 import { demoBlocked } from "@/lib/demo";
 
 export type GuestFormState = { ok?: boolean; error?: string; message?: string; password?: string } | undefined;
@@ -17,20 +18,6 @@ async function requireStaff() {
   return me;
 }
 
-async function createParty(members: { first: string; last: string; title?: string }[], extra: { email?: string; phone?: string; address?: string; relationship?: string; admin_notes?: string; sms_ok?: boolean; smsOk?: boolean | null; ceremony?: boolean | null; card_wanted?: boolean | null }) {
-  const { enc, lookup } = await newPartyPassword(members[0].first, members[0].last);
-  const p = await one<{ id: string }>(
-    `INSERT INTO parties (label, pw_enc, pw_lookup, email, phone, address, relationship, admin_notes, sms_ok, ceremony, card_wanted)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
-    [partyLabel(members), enc, lookup, extra.email || null, extra.phone || null, extra.address || null,
-      extra.relationship || null, extra.admin_notes || null, extra.sms_ok ?? extra.smsOk ?? false, extra.ceremony ?? false, extra.card_wanted ?? null],
-  );
-  for (const [i, m] of members.entries()) {
-    await q("INSERT INTO party_members (party_id, position, first_name, last_name, title) VALUES ($1,$2,$3,$4,$5)", [p!.id, i, m.first, m.last, m.title ?? ""]);
-  }
-  return p!.id;
-}
-
 export async function importGuests(_: GuestFormState, fd: FormData): Promise<GuestFormState> {
   const me = await requireStaff();
   const file = fd.get("file");
@@ -38,37 +25,12 @@ export async function importGuests(_: GuestFormState, fd: FormData): Promise<Gue
   if (file.size > 5_000_000) return { error: "That file is too large (5 MB limit)." };
   let rows;
   try {
-    const buf = Buffer.from(await file.arrayBuffer());
-    rows = /\.csv$/i.test(file.name) ? parseCsv(buf.toString("utf8")) : parseXlsx(buf);
+    rows = readGuestSheet(file.name, Buffer.from(await file.arrayBuffer()));
   } catch (e) {
     return { error: `Could not read that file: ${(e as Error).message}` };
   }
-  const { parties, skipped, children } = rowsToParties(rows);
-  for (const t of new Set(parties.flatMap((p) => p.members.map((m) => m.title)).filter(Boolean))) await ensureTitle(t);
-  if (!parties.length) return { error: "No guests found. The file needs First Name and Last Name columns." };
-
-  const existing = new Set((await q<{ label: string }>("SELECT label FROM parties")).map((r) => r.label.toLowerCase()));
-  let added = 0, dupes = 0, ceremonyUpdated = 0, titlesUpdated = 0;
-  for (const p of parties) {
-    const label = partyLabel(p.members);
-    if (existing.has(label.toLowerCase())) {
-      dupes++;
-      // A "Ceremony" column also updates guests already on the list, so the sheet can be re-imported to set it.
-      if (p.ceremony !== null) {
-        const r = await q("UPDATE parties SET ceremony=$2 WHERE lower(label)=lower($1) AND ceremony<>$2 RETURNING id", [label, p.ceremony]);
-        ceremonyUpdated += r.length;
-      }
-      // A Title column fills in titles for people already on the list (it never overwrites one set by hand).
-      for (const [i, m] of p.members.entries()) {
-        if (!m.title) continue;
-        const r = await q("UPDATE party_members SET title=$3 WHERE party_id=(SELECT id FROM parties WHERE lower(label)=lower($1) LIMIT 1) AND position=$2 AND title='' RETURNING id", [label, i, m.title]);
-        titlesUpdated += r.length;
-      }
-      continue;
-    }
-    await createParty(p.members, p);
-    existing.add(label.toLowerCase()); added++;
-  }
+  const { added, dupes, skipped, children, ceremonyUpdated, titlesUpdated } = await importGuestRows(rows);
+  if (!added && !dupes) return { error: "No guests found. The file needs First Name and Last Name columns." };
   await audit(me, "guests.imported", { file: file.name, added, dupes, skipped, ceremonyUpdated });
   revalidatePath("/admin/guests");
   return {
