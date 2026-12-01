@@ -51,6 +51,9 @@ async function Scan({ params, searchParams }: Props) {
   if (!v || !v.event || !v.verdict) return <p className="a-warn">There are no events on this site yet (Site content › events).</p>;
   const done = Number((await searchParams).done ?? "NaN");
   const { verdict } = v;
+  // Straight after checking people in, "everyone is already in" is the expected result, not a warning.
+  const justIn = done > 0 && verdict.warnings.every((w) => w.kind === "allIn");
+  const good = verdict.ok || justIn;
   return (
     <>
       <form action={chooseEvent} className="ck-event">
@@ -58,10 +61,10 @@ async function Scan({ params, searchParams }: Props) {
         <label>Checking in: <select name="event" defaultValue={v.event.id}>{v.events.map((e) => <option key={e.id} value={e.id}>{e.title}{e.date ? ` · ${e.date}` : ""}</option>)}</select></label>
         <button className="a-link">Switch</button>
       </form>
-      <section className={`a-panel ck-card ${verdict.ok ? "ck-ok" : "ck-bad"}`}>
-        <p className="ck-big">{verdict.ok ? (verdict.waiting ? "Invited" : "") : "Check before letting in"}</p>
+      <section className={`a-panel ck-card ${good ? "ck-ok" : "ck-bad"}`}>
+        <p className="ck-big">{justIn ? "Checked in. Welcome!" : verdict.ok ? "Invited" : "Check before letting in"}</p>
         <h1>{v.party.label}</h1>
-        {verdict.warnings.map((w) => <p key={w.kind} className="ck-warn">{w.text}</p>)}
+        {!justIn && verdict.warnings.map((w) => <p key={w.kind} className="ck-warn">{w.text}</p>)}
         {Number.isFinite(done) && <p className="a-ok" role="status">{done ? `Checked in ${done} ${done === 1 ? "person" : "people"}.` : "Nobody new was checked in."}</p>}
         <form action={checkInPeople}>
           <input type="hidden" name="code" value={code} />
