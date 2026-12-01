@@ -39,3 +39,40 @@ test("door rules", () => {
   assert.equal(checkinVerdict({ ...base, status: "pending" }).warnings[0].kind, "pending");
   assert.equal(checkinVerdict({ ...base, current: false }).warnings[0].kind, "replaced");
 });
+
+test("entry pass messages: event start times, the 24-hour window, and wording", async () => {
+  const { eventStartMs, finalReminderDue, passSmsText, passEmail, passLink } = await import("../src/lib/pass-messages.ts");
+  // June 2027 is daylight time in Kansas City (UTC-5).
+  assert.equal(new Date(eventStartMs("Saturday, June 19, 2027", "6:00 PM Central")).toISOString(), "2027-06-19T23:00:00.000Z");
+  assert.equal(new Date(eventStartMs("Friday, June 18, 2027", "5:00 PM Central")).toISOString(), "2027-06-18T22:00:00.000Z");
+  assert.equal(new Date(eventStartMs("Saturday, June 19, 2027", "11:30 AM")).toISOString(), "2027-06-19T16:30:00.000Z");
+  assert.equal(new Date(eventStartMs("Saturday, June 19, 2027", "12:00 AM")).toISOString(), "2027-06-19T05:00:00.000Z");
+  assert.equal(new Date(eventStartMs("Sat, Dec 4, 2027", "6 PM")).toISOString(), "2027-12-05T00:00:00.000Z", "winter is UTC-6");
+  assert.equal(eventStartMs("To be announced", "6:00 PM"), null);
+  assert.equal(eventStartMs("Saturday, June 19, 2027", "evening"), null);
+
+  const start = eventStartMs("Saturday, June 19, 2027", "6:00 PM Central"); // 18:00 Central
+  const at = (iso) => Date.parse(iso);
+  assert.equal(finalReminderDue(start, at("2027-06-18T22:59:00Z")), false, "more than 24 hours before");
+  assert.equal(finalReminderDue(start, at("2027-06-18T23:00:00Z")), true, "exactly 24 hours before (6pm Central)");
+  assert.equal(finalReminderDue(start, at("2027-06-19T14:00:00Z")), true, "morning of the event");
+  assert.equal(finalReminderDue(start, at("2027-06-19T23:00:00Z")), false, "once it has started");
+  assert.equal(finalReminderDue(null, at("2027-06-19T14:00:00Z")), false, "unreadable time: never");
+  const early = eventStartMs("Saturday, June 19, 2027", "9:00 AM");
+  assert.equal(finalReminderDue(early, at("2027-06-19T03:00:00Z")), false, "10pm Central the night before waits for the morning");
+  assert.equal(finalReminderDue(early, at("2027-06-19T13:30:00Z")), true, "8:30am Central, still before the event");
+
+  const b = { names: "Amarachi & Henry", monogram: "A & H", when: "June 18-19, 2027", where: "Kansas City", domain: "example.com", adultsOnly: true, smsProgram: "x", colors: { bg: "#fff", accent: "#aaa", primary: "#333", highlight: "#800", ink: "#111", muted: "#666", line: "#ddd" } };
+  const link = passLink("https://example.com", "abc.def");
+  assert.equal(link, "https://example.com/pass/abc.def");
+  const ev = { id: "e1", title: "The Reception", date: "Saturday, June 19, 2027", time: "6:00 PM Central" };
+  const first = passSmsText(b, "pass", { firstNames: "Ada & Tobe", link });
+  assert.match(first, /entry pass/); assert.ok(first.includes(link)); assert.match(first, /Reply STOP to opt out\.$/);
+  assert.ok(first.length <= 320, "at most two text segments");
+  const last = passSmsText(b, "passfinal", { firstNames: "Ada", link, event: ev });
+  assert.match(last, /tomorrow at The Reception \(6:00 PM\)/); assert.match(last, /STOP/);
+  const mail = passEmail(b, "pass", { firstNames: "Ada", link, events: [ev] });
+  assert.match(mail.html, /cid:entry-pass/); assert.ok(mail.html.includes(link) && mail.text.includes(link));
+  assert.ok(!/password/i.test(mail.text), "the pass email never carries the guest password");
+  assert.match(passEmail(b, "passfinal", { firstNames: "Ada", link, events: [ev], event: ev }).subject, /Tomorrow: your entry pass for The Reception/);
+});

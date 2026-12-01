@@ -6,7 +6,8 @@ import { revealPw } from "./guests";
 import { cleanWindow, type RsvpWindow } from "./deadline";
 import { emailContent, HOURLY_LIMIT, MAX_REMINDERS, smsText, updateEmail, updateSmsText, type Channel, type Kind } from "./templates";
 import { getSettings, siteUrl } from "./settings";
-import { codeOf } from "./checkin-db";
+import { codeFor, codeOf, eventsOfSite, passQrPng } from "./checkin-db";
+import { isPassKind, passEmail, passLink, passSmsText, type PassKind } from "./pass-messages";
 import { brandOf } from "./settings-core";
 import { getContent } from "./content";
 import { chaptersFor } from "./content-defaults";
@@ -15,7 +16,7 @@ import { TZ } from "./tz";
 
 export type MsgKind = Kind | "update";
 
-type Msg = { id: string; party_id: string | null; channel: Channel; kind: MsgKind; update_id: string | null };
+type Msg = { id: string; party_id: string | null; channel: Channel; kind: MsgKind | PassKind; update_id: string | null; event_id: string | null };
 type PartyRow = { entry_version: number; id: string; status: string; email: string | null; phone: string | null; sms_ok: boolean; ceremony: boolean; pw_enc: string; names: string; due: string };
 
 /** How many of this channel's hourly allowance were used in the last 60 minutes. */
@@ -37,6 +38,7 @@ async function deliver(m: Msg) {
        FROM parties p LEFT JOIN party_members pm ON pm.party_id=p.id WHERE p.id=$1 GROUP BY p.id`, [m.party_id, TZ]) : null;
   if (!p) return finish(m.id, "skipped", { error: "Guest was removed." });
   if (m.kind === "reminder" && p.status !== "pending") return finish(m.id, "skipped", { error: "They already replied." });
+  if (isPassKind(m.kind)) return deliverPass(m, p);
   const [settings, content] = await Promise.all([getSettings(), getContent()]);
   const brand = brandOf(settings);
   const events = chaptersFor(content, !settings.restricted.enabled || p.ceremony).map((c) => ({ title: c.title, date: c.date }));
@@ -71,6 +73,39 @@ async function deliver(m: Msg) {
   return finish(m.id, "failed", { to: p.phone, error: res.error });
 }
 
+/** The entry pass (QR check-in add-on): by email with the QR shown inline, or by text with a link to it. Only for parties that are coming. */
+async function deliverPass(m: Msg, p: PartyRow) {
+  if (p.status !== "attending") return finish(m.id, "skipped", { error: "They are not coming." });
+  if (!hasFeature("checkin")) return finish(m.id, "skipped", { error: "QR check-in is not part of this package." });
+  const c = await codeFor(p.id);
+  if (!c) return finish(m.id, "skipped", { error: "Guest was removed." });
+  const kind = m.kind as PassKind;
+  const settings = await getSettings();
+  const all = (await eventsOfSite()).filter((e) => !(e.restricted && settings.restricted.enabled) || p.ceremony);
+  const event = kind === "passfinal" ? all.find((e) => e.id === m.event_id) ?? null : null;
+  if (kind === "passfinal" && !event) return finish(m.id, "skipped", { error: "That event is no longer a check-in event for this guest." });
+  const brand = brandOf(settings);
+  const link = passLink(await siteUrl(), c.code), firstNames = p.names || "friend";
+  if (m.channel === "email") {
+    if (!p.email) return finish(m.id, "skipped", { error: "No email address." });
+    try {
+      const png = await passQrPng(c.scanUrl);
+      const id = await sendEmail({ to: p.email, ...passEmail(brand, kind, { firstNames, link, events: all, event }),
+        attachments: [{ filename: "entry-pass.png", content: png.toString("base64"), content_id: "entry-pass" }] });
+      return finish(m.id, "sent", { to: p.email, provider: id });
+    } catch (e) {
+      return finish(m.id, "failed", { to: p.email, error: (e as Error).message.slice(0, 300) });
+    }
+  }
+  if (!hasFeature("sms")) return finish(m.id, "skipped", { error: "Texts are not part of this package." });
+  if (!p.phone) return finish(m.id, "skipped", { error: "No mobile number." });
+  if (!p.sms_ok) return finish(m.id, "skipped", { error: "This guest has not agreed to texts." });
+  const res = await sendSms(p.phone, passSmsText(brand, kind, { firstNames, link, event }));
+  if (res.ok) return finish(m.id, "sent", { to: p.phone, provider: res.id });
+  if (res.optedOut) await q("UPDATE parties SET sms_ok=false WHERE id=$1", [p.id]);
+  return finish(m.id, "failed", { to: p.phone, error: res.error });
+}
+
 /**
  * Sends the next waiting messages, never more than HOURLY_LIMIT per channel in any 60 minutes.
  * Safe to run from the scheduler and the "send now" button at the same time: rows are claimed atomically.
@@ -86,7 +121,7 @@ export async function processQueue(maxPerChannel = HOURLY_LIMIT) {
     const claimed = await q<Msg>(
       `UPDATE messages SET status='sending', attempted_at=now()
         WHERE id IN (SELECT id FROM messages WHERE channel=$1 AND status='queued' ORDER BY created_at LIMIT $2 FOR UPDATE SKIP LOCKED)
-        RETURNING id, party_id, channel, kind, update_id`, [channel, room]);
+        RETURNING id, party_id, channel, kind, update_id, event_id`, [channel, room]);
     for (const m of claimed) { await deliver(m); report[channel]++; }
   }
   return report;

@@ -10,6 +10,7 @@ import { accessEnded, currentParty, endGuestSession, endPreview, pwLookup, start
 import { getSettings, siteUrl } from "@/lib/settings";
 import { hasFeature } from "@/lib/plans";
 import { requireFeature } from "@/lib/features";
+import { sendPassAfterRsvp } from "@/lib/passes";
 import { addressError, cleanAddress, cleanEmail, formatAddress, menuError, normaliseGuestPassword, normalisePhone, type MailAddress, type MenuChoice } from "@/lib/guestcore";
 
 export type GateState = { error?: string } | undefined;
@@ -91,6 +92,8 @@ export async function submitRsvp(_: RsvpState, fd: FormData): Promise<RsvpState>
       await q("UPDATE party_members SET menu=$2 WHERE id=$1", [m.id, JSON.stringify(clean)]);
     }
   }
+  // QR check-in add-on: their entry pass by email and text (never blocks the reply).
+  await sendPassAfterRsvp(party.id);
   // The menu lives in the shared layout, which Next.js keeps between pages; redraw it.
   revalidatePath("/", "layout");
   redirect("/welcome");

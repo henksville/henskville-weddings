@@ -141,7 +141,10 @@ CREATE TABLE IF NOT EXISTS messages (
   sent_at timestamptz
 );
 ALTER TABLE messages DROP CONSTRAINT IF EXISTS messages_kind_check;
-ALTER TABLE messages ADD CONSTRAINT messages_kind_check CHECK (kind IN ('invite','reminder','update'));
+ALTER TABLE messages ADD CONSTRAINT messages_kind_check CHECK (kind IN ('invite','reminder','update','pass','passfinal'));
+-- Entry-pass messages (QR check-in add-on): which event a 24-hour reminder is for. Each party gets each pass message once per channel.
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS event_id text;
+CREATE UNIQUE INDEX IF NOT EXISTS messages_pass_once ON messages (party_id, channel, kind, coalesce(event_id, '')) WHERE kind IN ('pass','passfinal');
 CREATE TABLE IF NOT EXISTS updates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   subject text,

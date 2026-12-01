@@ -2,7 +2,7 @@ import "server-only";
 import { getSettings } from "./settings";
 import type { Settings } from "./settings-core";
 
-type Mail = { to: string; subject: string; text: string; html: string };
+type Mail = { to: string; subject: string; text: string; html: string; /** Files to attach; give content_id to show one inline in the html as cid:<content_id>. content is base64. */ attachments?: { filename: string; content: string; content_id?: string }[] };
 
 /** Sends through Resend. In local development without a key, prints the email to the terminal instead. */
 export async function sendEmail(m: Mail): Promise<string> {
@@ -24,6 +24,7 @@ export async function sendEmail(m: Mail): Promise<string> {
       subject: m.subject,
       text: m.text,
       html: m.html,
+      ...(m.attachments?.length ? { attachments: m.attachments } : {}),
     }),
   });
   if (!res.ok) {

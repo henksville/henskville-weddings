@@ -138,7 +138,7 @@ async function Body() {
               {history.map((h) => (
                 <tr key={h.id}>
                   <td data-label="Guest">{h.people ? lastFirstLabel(h.people) : h.label ?? "Removed guest"}</td>
-                  <td data-label="Type">{h.kind === "invite" ? "Invitation" : h.kind === "reminder" ? (h.created_by === "automatic" ? "Automatic reminder" : "Reminder") : `Update${h.subject ? `: ${h.subject}` : ""}`} by {h.channel === "sms" ? "text" : "email"}</td>
+                  <td data-label="Type">{h.kind === "invite" ? "Invitation" : h.kind === "reminder" ? (h.created_by === "automatic" ? "Automatic reminder" : "Reminder") : h.kind === "pass" ? "Entry pass (QR)" : h.kind === "passfinal" ? "Entry pass, 24 hours before" : `Update${h.subject ? `: ${h.subject}` : ""}`} by {h.channel === "sms" ? "text" : "email"}</td>
                   <td data-label="Status"><span className={`a-pill m-${h.status}`}>{STATUS[h.status]}</span></td>
                   <td data-label="When">{when(h.sent_at ?? h.created_at)}</td>
                   <td data-label="Details" className="a-note">{h.error ?? h.to_addr ?? ""}</td>
