@@ -60,7 +60,7 @@
 .env-card { left: 50%; margin-left: calc(min(300px, 80vw) / -2); width: min(300px, 80vw); top: 18px; height: 250px; background: #faf7f0; border: 1px solid var(--c-accent); padding: 1.6rem 1rem; text-align: center; z-index: 2; transition: transform 1.3s cubic-bezier(.3,.7,.2,1) .6s; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
 .envelope.open .env-card { transform: translateY(-252px); }
 .env-card p { margin: .2rem 0; }
-.env-names { font-family: var(--font-script), cursive; font-size: 2.4rem; line-height: 1.1; }
+.env-names { font-family: var(--font-script), cursive; font-size: 2.4rem; line-height: 1.1; white-space: nowrap; }
 .seal { position: absolute; left: 50%; top: 54%; width: 78px; height: 78px; margin: -39px 0 0 -39px; border-radius: 50%; border: 0; cursor: pointer; z-index: 6;
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c-highlight) 70%, white), var(--c-highlight) 70%, var(--c-dark));
   box-shadow: 0 0 0 5px var(--c-highlight), 0 0 0 8px color-mix(in srgb, var(--c-highlight) 60%, transparent), 0 6px 14px rgba(0,0,0,.5), inset 0 -4px 8px rgba(0,0,0,.35), inset 0 3px 6px rgba(255,255,255,.25);

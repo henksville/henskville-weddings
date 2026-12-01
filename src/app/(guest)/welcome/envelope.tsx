@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export function Envelope({ names, monogram, when, where, video: src }: { names: string; monogram: string; when: string; where: string; video: string }) {
@@ -9,6 +9,22 @@ export function Envelope({ names, monogram, when, where, video: src }: { names: 
   const router = useRouter();
   const play = () => { setVideo(true); setTimeout(() => { vid.current?.play().catch(() => {}); }, 50); };
   const close = () => { vid.current?.pause(); setVideo(false); };
+  // Long names (e.g. "Amarachi & Henry") shrink just enough to stay on one line, so the date and place
+  // still fit on the card. Re-checked once the script font has loaded, because it changes the width.
+  const namesRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const fit = () => {
+      const el = namesRef.current;
+      if (!el) return;
+      el.style.fontSize = "";
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth && size > 18) { size -= 1; el.style.fontSize = `${size}px`; }
+    };
+    fit();
+    document.fonts?.ready.then(fit).catch(() => {});
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [names]);
 
   return (
     <div className="env-wrap">
@@ -17,7 +33,7 @@ export function Envelope({ names, monogram, when, where, video: src }: { names: 
           <div className="env-back" />
           <div className="env-card">
             <p className="eyebrow">You are invited</p>
-            <div className="env-names">{names}</div>
+            <div className="env-names" ref={namesRef}>{names}</div>
             <div className="rule"><i /></div>
             <p>{when}</p><p className="g-small" style={{ margin: 0 }}>{where}</p>
           </div>
