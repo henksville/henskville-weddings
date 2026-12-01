@@ -10,19 +10,21 @@ import { mealWindow } from "@/lib/meal-change";
 
 export const metadata = { title: "Your reservation" };
 
-export default async function ReservationPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const changed = (await searchParams).changed === "1";
+type SP = Promise<Record<string, string | string[] | undefined>>;
+
+export default function ReservationPage({ searchParams }: { searchParams: SP }) {
   return (
     <main className="g-page">
       <Suspense fallback={<div className="g-card"><p className="g-small">Loading…</p></div>}>
-        <Reservation changed={changed} />
+        <Reservation searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function Reservation({ changed }: { changed: boolean }) {
+async function Reservation({ searchParams }: { searchParams: SP }) {
   await connection();
+  const changed = (await searchParams).changed === "1";
   const party = await currentParty();
   if (!party) redirect("/");
   if (party.status === "pending") redirect("/rsvp");
