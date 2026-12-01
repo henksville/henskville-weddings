@@ -33,7 +33,8 @@ export function SettingsEditor({ initial, canTheme, menuLocked, chosen, menuFeat
     return () => removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const up = (f: (d: Settings) => void) => { const d = structuredClone(s); f(d); setS(d); setDirty(true); setMsg({}); };
+  // Each change builds on the latest settings, so quick edits never overwrite each other.
+  const up = (f: (d: Settings) => void) => { setS((prev) => { const d = structuredClone(prev); f(d); return d; }); setDirty(true); setMsg({}); };
   const save = async () => {
     setBusy(true);
     const r = await saveSiteSettings(JSON.stringify(s));
