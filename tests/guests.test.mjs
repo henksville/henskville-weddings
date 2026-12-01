@@ -139,3 +139,15 @@ test("titles: shown before first names, kept out of the stored label, read from 
   const { parties } = rowsToParties([{ "Title": "Chief", "First Name": "Emeka", "Last Name": "Obi", "Partner Title": "Lolo", "Partner First Name": "Ify" }]);
   assert.deepEqual(parties[0].members, [{ first: "Emeka", last: "Obi", title: "Chief" }, { first: "Ify", last: "Obi", title: "Lolo" }]);
 });
+
+test("meal change window: once, until 120 or 90 days before the wedding", async () => {
+  const { mealChangeWindow } = await import("../src/lib/deadline.ts");
+  const wedding = "2027-08-14";
+  assert.deepEqual(mealChangeWindow(120, wedding, "2026-12-01"), { open: true, until: "2027-04-16" });
+  assert.deepEqual(mealChangeWindow(120, wedding, "2027-04-16"), { open: true, until: "2027-04-16" }, "still open on the cut-off day");
+  assert.deepEqual(mealChangeWindow(120, wedding, "2027-04-17"), { open: false, until: "2027-04-16" });
+  assert.deepEqual(mealChangeWindow(90, wedding, "2027-04-17"), { open: true, until: "2027-05-16" });
+  assert.deepEqual(mealChangeWindow(0, wedding, "2026-12-01"), { open: false, until: null }, "off");
+  assert.deepEqual(mealChangeWindow(120, "not a date", "2026-12-01"), { open: false, until: null });
+  assert.deepEqual(mealChangeWindow(120, "2027-06-18", "2027-02-18"), { open: true, until: "2027-02-18" }, "theodunzes.com: Feb 18, 2027");
+});

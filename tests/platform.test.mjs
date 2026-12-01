@@ -86,3 +86,12 @@ test("couples can rename menu items and hide optional pages, but not the ones gu
   const old = { ...DEFAULT_SETTINGS }; delete old.nav;
   assert.equal(navItems(withDefaults(old)).length, 9);
 });
+
+test("meal change setting: only off, 90 or 120 days; older settings get 120", () => {
+  assert.equal(DEFAULT_SETTINGS.mealChange.days, 120);
+  assert.equal(withDefaults({}).mealChange.days, 120, "saved before the setting existed");
+  for (const [given, want] of [[90, 90], [0, 0], [120, 120], [45, 120], ["90", 90], [undefined, 120]]) {
+    const r = cleanSettings({ ...DEFAULT_SETTINGS, mealChange: { days: given } }, DEFAULT_SETTINGS, false);
+    assert.equal(r.settings.mealChange.days, want, `days ${given}`);
+  }
+});

@@ -84,6 +84,8 @@ ALTER TABLE parties ADD COLUMN IF NOT EXISTS rsvp_due text;
 ALTER TABLE parties ADD COLUMN IF NOT EXISTS rsvp_window int NOT NULL DEFAULT 60;
 -- How many of the 7 automatic reminders have been scheduled for this guest.
 ALTER TABLE parties ADD COLUMN IF NOT EXISTS auto_reminders int NOT NULL DEFAULT 0;
+-- When an attending party used its one meal change (null = not yet). See mealChangeWindow in deadline.ts.
+ALTER TABLE parties ADD COLUMN IF NOT EXISTS meal_changed_at timestamptz;
 CREATE TABLE IF NOT EXISTS party_members (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   party_id uuid NOT NULL REFERENCES parties(id) ON DELETE CASCADE,

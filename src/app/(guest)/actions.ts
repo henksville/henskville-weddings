@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { fmtDue, pastDue } from "@/lib/deadline";
 import { q, one } from "@/lib/db";
-import { clientInfo } from "@/lib/auth";
+import { audit, clientInfo } from "@/lib/auth";
+import { mealWindow } from "@/lib/meal-change";
+import { choiceLines } from "@/lib/menu";
 import { accessEnded, currentParty, endGuestSession, endPreview, pwLookup, startGuestSession } from "@/lib/guests";
 import { getSettings, siteUrl } from "@/lib/settings";
 import { hasFeature } from "@/lib/plans";
@@ -144,4 +146,43 @@ export async function startGift(_: GiftState, fd: FormData): Promise<GiftState> 
   await q("INSERT INTO gifts (party_id, from_label, session_id, amount_cents, note, test_mode) VALUES ($1,$2,$3,$4,$5,$6)",
     [party.id, party.label, session.id, amount.cents, note || null, stripeTestMode()]);
   redirect(session.url);
+}
+
+export type MealState = { error?: string } | undefined;
+
+/**
+ * An attending party's one meal change (Signature, while the couple allows it and before the cut-off).
+ * Only the meals change; the reply, names and contact details stay as they were.
+ */
+export async function changeMeals(_: MealState, fd: FormData): Promise<MealState> {
+  const party = await currentParty();
+  if (!party) redirect("/");
+  if (party.preview) return { error: "This is an admin preview, so the change was not saved." };
+  if (party.status !== "attending") redirect(home(party.status));
+  const s = await getSettings();
+  const w = mealWindow(s);
+  if (!hasFeature("menu") || !s.menu.enabled) redirect("/reservation");
+  if (party.meal_changed_at) return { error: "You have already used your one meal change. Please contact " + s.couple.contact + " if something else changes." };
+  if (!w.open) return { error: `Meal choices closed on ${w.untilText}. Please contact ${s.couple.contact} directly.` };
+  let menus: MenuChoice[];
+  try { menus = JSON.parse(String(fd.get("menus") || "")); } catch { return { error: "Something went wrong. Please try again." }; }
+  if (!Array.isArray(menus) || menus.length !== party.members.length) return { error: "Please choose a menu for everyone in your party." };
+  for (const [i, m] of menus.entries()) {
+    const err = menuError(s.menu, m);
+    if (err) return { error: `${party.members[i].first_name}: ${err}` };
+  }
+  // One change only: the first request to claim it wins, so a double click or a second tab can't change twice.
+  const claimed = await one("UPDATE parties SET meal_changed_at=now(), updated_at=now() WHERE id=$1 AND status='attending' AND meal_changed_at IS NULL RETURNING id", [party.id]);
+  if (!claimed) return { error: "You have already used your one meal change." };
+  const before: Record<string, string> = {}, after: Record<string, string> = {};
+  for (const [i, m] of party.members.entries()) {
+    const clean = Object.fromEntries(s.menu.courses.map((k) => [k.key, menus[i][k.key] ?? []]));
+    const name = `${m.first_name} ${m.last_name}`.trim();
+    before[name] = m.menu ? choiceLines(s.menu, m.menu).map(([l, v]) => `${l}: ${v}`).join("; ") : "none";
+    after[name] = choiceLines(s.menu, clean).map(([l, v]) => `${l}: ${v}`).join("; ");
+    await q("UPDATE party_members SET menu=$2 WHERE id=$1", [m.id, JSON.stringify(clean)]);
+  }
+  await audit(null, "guest.meal_changed", { party: party.label, before, after }, party.email ?? undefined);
+  revalidatePath("/", "layout");
+  redirect("/reservation?changed=1");
 }

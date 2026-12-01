@@ -68,6 +68,10 @@ export const GUEST_PAGES = [
 ] as const;
 export type GuestPath = (typeof GUEST_PAGES)[number]["path"];
 
+export const MEAL_CHANGE_DAYS = [0, 90, 120] as const;
+export type MealChangeDays = (typeof MEAL_CHANGE_DAYS)[number];
+export const cleanMealDays = (v: unknown): MealChangeDays => (Number(v) === 0 ? 0 : Number(v) === 90 ? 90 : 120);
+
 export type Settings = {
   couple: { names: string; monogram: string; partner1: string; partner2: string; contact: string };
   when: string; where: string; cityState: string;
@@ -80,6 +84,8 @@ export type Settings = {
   /** An event only some guests are invited to (for example the church ceremony). */
   restricted: { enabled: boolean; name: string; limit: number };
   menu: MenuConfig;
+  /** Attending guests may change their meal choices once, until this many days before the wedding (0 = never). Signature. */
+  mealChange: { days: MealChangeDays };
   theme: { preset: string; colors: Colors; fonts: FontPair; images: ThemeImages };
   media: { saveTheDate: string; engagement: string };
   /** The couple's own names for menu items (blank = the standard name), and optional pages left out. */
@@ -103,6 +109,7 @@ export const DEFAULT_SETTINGS: Settings = {
   adultsOnly: false,
   restricted: { enabled: true, name: "Church ceremony", limit: 150 },
   menu: MENU_PRESETS.plated3.menu,
+  mealChange: { days: 120 },
   theme: { preset: "ivoryMerlot", ...THEME_PRESETS.ivoryMerlot, images: NO_IMAGES },
   media: { saveTheDate: "", engagement: "" },
   nav: { labels: {}, hidden: [] },
@@ -126,6 +133,7 @@ export function withDefaults(saved: Partial<Settings> | null | undefined): Setti
     couple: { ...d.couple, ...s.couple },
     restricted: { ...d.restricted, ...s.restricted },
     menu: s.menu ?? d.menu,
+    mealChange: { days: cleanMealDays(s.mealChange?.days ?? d.mealChange.days) },
     theme: { ...d.theme, ...s.theme, colors: { ...d.theme.colors, ...s.theme?.colors }, images: { ...d.theme.images, ...s.theme?.images } },
     media: { ...d.media, ...s.media },
     nav: { labels: { ...s.nav?.labels }, hidden: s.nav?.hidden ?? [] },
@@ -174,6 +182,7 @@ export function cleanSettings(raw: unknown, prev: Settings, canTheme: boolean): 
     adultsOnly: r.adultsOnly === true,
     restricted: { enabled: rs.enabled === true, name: str(rs.name, 60) || "Ceremony", limit: Math.max(0, Math.min(5000, Math.floor(Number(rs.limit) || 0))) },
     menu: m.menu!,
+    mealChange: { days: cleanMealDays(o(r.mealChange).days ?? prev.mealChange.days) },
     theme: canTheme ? { preset: str(th.preset, 30), colors, fonts, images } : prev.theme,
     media: canTheme ? { saveTheDate: media(md.saveTheDate), engagement: media(md.engagement) } : prev.media,
     nav: { labels, hidden },

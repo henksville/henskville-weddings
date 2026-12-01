@@ -1,13 +1,16 @@
 "use client";
 import { useActionState, useState } from "react";
-import { choiceLines, courseRule, emptyChoice, menuError, type MenuChoice, type MenuConfig } from "@/lib/menu";
+import { choiceLines, emptyChoice, menuError, type MenuChoice, type MenuConfig } from "@/lib/menu";
+import { MenuPicker } from "../menu-picker";
 import { addressError, formatAddress, type MailAddress } from "@/lib/address";
 import { submitRsvp } from "../actions";
 
 type Person = { name: string; first: string };
 type Step = "answer" | "card" | "address" | "menu" | "contact" | "review" | "decline";
 /** What this client's site asks for. cards and sms depend on the package; contact is who guests ask for help. */
-export type RsvpOptions = { couple: string; contact: string; adultsOnly: boolean; menu: MenuConfig; cards: boolean; sms: boolean; smsOk: boolean };
+export type RsvpOptions = { couple: string; contact: string; adultsOnly: boolean; menu: MenuConfig; cards: boolean; sms: boolean; smsOk: boolean;
+  /** "February 18, 2027" while guests may still change their meals once after replying; "" when they can't. */
+  mealChangeUntil: string };
 
 export function RsvpFlow({ people, phone, email, address, hasAddress, due, opts }: { people: Person[]; phone: string; email: string; address: MailAddress; hasAddress: boolean; due: string; opts: RsvpOptions }) {
   const two = people.length > 1;
@@ -28,15 +31,6 @@ export function RsvpFlow({ people, phone, email, address, hasAddress, due, opts 
   const afterCard = (): Step => (menuOn ? "menu" : "contact");
   const beforeContact = () => { if (menuOn) { setPi(people.length - 1); go("menu"); } else go(opts.cards ? (card ? "address" : "card") : "answer"); };
   const m = menus[pi];
-  const toggle = (key: string, item: string, max: number) => {
-    const cur = m[key] ?? [];
-    let next: string[];
-    if (cur.includes(item)) next = cur.filter((x) => x !== item);
-    else if (max === 1) next = [item];
-    else if (cur.length >= max) return setErr(`Up to ${max} here, please. Untick one to swap.`);
-    else next = [...cur, item];
-    setErr(""); setMenus(menus.map((x, i) => (i === pi ? { ...x, [key]: next } : x)));
-  };
   const payload = JSON.stringify({ attending, by, menus: menuOn ? menus : [], ...contact, smsOk: opts.sms && contact.smsOk, card: opts.cards ? card : null, mail: card ? mail : null });
   const af = (k: keyof MailAddress, label: string, auto: string, extra: { required?: boolean; half?: boolean } = {}) => (
     <div className={`g-field${extra.half ? " half" : ""}`}><label htmlFor={`a-${k}`}>{label}{!extra.required && <small> (optional)</small>}</label>
@@ -119,16 +113,8 @@ export function RsvpFlow({ people, phone, email, address, hasAddress, due, opts 
         <>
           <p className="eyebrow">{opts.menu.title}</p>
           <h1>Menu for {people[pi].first}{two && <small> ({pi + 1} of {people.length})</small>}</h1>
-          <p className="g-small">Choose once. Choices cannot be changed after you confirm.</p>
-          {opts.menu.courses.map((c) => (
-            <fieldset className="g-group" key={c.key}><legend>{c.label} <small>{courseRule(c).toLowerCase()}</small></legend>
-              {c.options.map((x) => (
-                <label key={x} className="g-opt">
-                  <input type={c.max === 1 && c.min === 1 ? "radio" : "checkbox"} name={`${c.key}${pi}`} checked={(m[c.key] ?? []).includes(x)} onChange={() => toggle(c.key, x, c.max)} />{x}
-                </label>
-              ))}
-            </fieldset>
-          ))}
+          <p className="g-small">{opts.mealChangeUntil ? `You can change these once after you confirm, until ${opts.mealChangeUntil}.` : "Choose once. Choices cannot be changed after you confirm."}</p>
+          <MenuPicker menu={opts.menu} choice={m} idSuffix={String(pi)} onError={setErr} onChange={(next) => setMenus(menus.map((x, i) => (i === pi ? next : x)))} />
           {err && <p className="g-err" role="alert">{err}</p>}
           <div className="g-row">
             <button type="button" className="g-btn ghost" onClick={() => (pi > 0 ? (setPi(pi - 1), go("menu")) : go(opts.cards ? (card ? "address" : "card") : "answer"))}>Back</button>
@@ -173,7 +159,9 @@ export function RsvpFlow({ people, phone, email, address, hasAddress, due, opts 
             {card ? <p>Yes, mail it to:<br /><span className="g-pre">{formatAddress(mail)}</span></p> : <p>No thanks, digital only.</p>}</div>}
           {who}
           <label className="g-opt"><input type="checkbox" checked={final} onChange={(e) => setFinal(e.target.checked)} />
-            I understand this reply{menuOn ? " and menu are" : " is"} final, and that only {opts.contact} can reopen it.</label>
+            {menuOn && opts.mealChangeUntil
+              ? <>I understand this reply is final and only {opts.contact} can reopen it. Our meal choices can be changed once, until {opts.mealChangeUntil}.</>
+              : <>I understand this reply{menuOn ? " and menu are" : " is"} final, and that only {opts.contact} can reopen it.</>}</label>
           <input type="hidden" name="payload" value={payload} />
           {(err || s?.error) && <p className="g-err" role="alert">{err || s?.error}</p>}
           <div className="g-row"><button type="button" className="g-btn ghost" onClick={() => go("contact")}>Back</button>

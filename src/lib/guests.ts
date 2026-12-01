@@ -40,6 +40,8 @@ export type Party = {
   id: string; label: string; status: "pending" | "attending" | "declined"; email: string | null; phone: string | null;
   address: string | null; relationship: string | null; admin_notes: string | null; guest_note: string | null;
   sms_ok: boolean; ceremony: boolean; card_wanted: boolean | null; card_mailed_at: string | null; rsvp_due: string | null; rsvp_window: number; auto_reminders: number; rsvp_at: string | null; rsvp_by: string | null; pw_enc: string; created_at: string;
+  /** When the party used its one meal change (null = not yet). */
+  meal_changed_at: string | null;
 };
 
 export async function membersOf(partyId: string) {

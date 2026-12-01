@@ -1,7 +1,8 @@
 "use client";
+import { addDays, fmtDue } from "@/lib/deadline";
 import { useEffect, useState } from "react";
 import {
-  COLOR_LABELS, FONT_PAIRS, GUEST_PAGES, IMAGE_LABELS, THEME_PRESETS, photoBg, themeVars,
+  COLOR_LABELS, FONT_PAIRS, GUEST_PAGES, IMAGE_LABELS, THEME_PRESETS, cleanMealDays, photoBg, themeVars,
   type Colors, type FontPair, type Settings, type ThemeImages,
 } from "@/lib/settings-core";
 import { MENU_PRESETS, courseRule, type Course } from "@/lib/menu";
@@ -127,7 +128,10 @@ function PagesTab({ s, up, sharePage }: P & { sharePage: boolean }) {
 function MenuTab({ s, up, locked, chosen }: P & { locked: boolean; chosen: number }) {
   const m = s.menu;
   const setCourse = (i: number, f: (c: Course) => void) => up((d) => { f(d.menu.courses[i]); });
+  const wedding = s.firstEvent.slice(0, 10);
+  const cut = (days: number) => (/^\d{4}-\d{2}-\d{2}$/.test(wedding) ? fmtDue(addDays(wedding, -days)) : "");
   return (
+    <>
     <fieldset disabled={locked} className="c-fieldset">
       {locked && <p className="a-warn">{chosen} guest{chosen === 1 ? " has" : "s have"} already chosen from this menu, so it is locked. Contact Henskville support if it must change.</p>}
       <label className="a-check"><input type="checkbox" checked={m.enabled} onChange={(e) => up((d) => { d.menu.enabled = e.target.checked; })} /> Guests choose their meal when they reply</label>
@@ -159,6 +163,18 @@ function MenuTab({ s, up, locked, chosen }: P & { locked: boolean; chosen: numbe
         {m.courses.length < 8 && <button className="a-btn ghost" onClick={() => up((d) => { d.menu.courses.push({ key: "", label: "New course", options: [], min: 1, max: 1 }); })}>+ Add a course</button>}
       </>}
     </fieldset>
+    {m.enabled && (
+      <div className="c-row">
+        <label className="c-field"><span>Changing a meal after replying</span>
+          <select value={s.mealChange.days} onChange={(e) => up((d) => { d.mealChange.days = cleanMealDays(e.target.value); })}>
+            <option value={120}>Guests can change their meals once, until 120 days before the wedding{cut(120) ? ` (${cut(120)})` : ""}</option>
+            <option value={90}>Guests can change their meals once, until 90 days before the wedding{cut(90) ? ` (${cut(90)})` : ""}</option>
+            <option value={0}>No changes: choices are final once they reply</option>
+          </select></label>
+        <p className="a-note">Counted from the first event&rsquo;s date on the Couple tab. Each party gets one change for everyone in it. You can still reopen anyone&rsquo;s reply from Guests.</p>
+      </div>
+    )}
+    </>
   );
 }
 

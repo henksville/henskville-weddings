@@ -14,6 +14,7 @@ import { DeadlineForm } from "../deadline";
 import { daysBetween, fmtDue, pastDue, reminderDates, scheduleFor, todayCentral } from "@/lib/deadline";
 import { TZ } from "@/lib/tz";
 import { guestOpts } from "@/lib/features";
+import { mealWindow } from "@/lib/meal-change";
 import { getSettings } from "@/lib/settings";
 import { choiceLines } from "@/lib/menu";
 import { hasFeature } from "@/lib/plans";
@@ -46,7 +47,9 @@ async function Detail({ params, searchParams }: { params: PageProps<"/admin/gues
   const titles = await getTitles();
   const sp = await searchParams;
   const opts = await guestOpts();
-  const { menu } = await getSettings();
+  const settings = await getSettings();
+  const { menu } = settings;
+  const mw = mealWindow(settings);
 
   return (
     <>
@@ -88,6 +91,10 @@ async function Detail({ params, searchParams }: { params: PageProps<"/admin/gues
                   ) : <p className="a-note">No menu chosen.</p>}
                 </div>
               ))}
+              {menu.enabled && (p.meal_changed_at
+                ? <p className="a-note">Meal change: used on {when(p.meal_changed_at)}. Their choices are final.</p>
+                : mw.until ? <p className="a-note">Meal change: not used{mw.open ? ` (they can change once until ${mw.untilText})` : ` (closed ${mw.untilText})`}.</p>
+                : <p className="a-note">Meal changes are off (Settings › Menu).</p>)}
               {p.guest_note && <p><i>Note: &ldquo;{p.guest_note}&rdquo;</i></p>}
             </>
           )}

@@ -53,3 +53,14 @@ export const remindersDueBy = (due: string, today = todayCentral(), window?: num
 
 /** The dates the automatic reminders go out for a deadline. */
 export const reminderDates = (due: string, window?: number | null) => scheduleFor(window).map((before) => addDays(due, -before));
+
+/**
+ * Whether attending guests may still change their meal choices (once), and until when.
+ * The cut-off is `days` before the wedding day (YYYY-MM-DD); guests can still change on the cut-off day itself.
+ * `days` 0 means changes are off.
+ */
+export function mealChangeWindow(days: number, weddingDay: string | null | undefined, today = todayCentral()): { open: boolean; until: string | null } {
+  if (!days || !isDay(weddingDay)) return { open: false, until: null };
+  const until = addDays(weddingDay, -days);
+  return { open: !pastDue(until, today), until };
+}

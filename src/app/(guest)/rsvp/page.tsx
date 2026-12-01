@@ -6,6 +6,7 @@ import { parseAddress } from "@/lib/address";
 import { fmtDue, pastDue } from "@/lib/deadline";
 import { getSettings } from "@/lib/settings";
 import { hasFeature } from "@/lib/plans";
+import { mealWindow } from "@/lib/meal-change";
 import { RsvpFlow } from "./rsvp-flow";
 
 export const metadata = { title: "Kindly reply" };
@@ -39,5 +40,6 @@ async function Rsvp() {
   }
   const people = party.members.map((m) => ({ name: `${m.first_name} ${m.last_name}`.trim(), first: firstNames([m]) }));
   return <RsvpFlow people={people} phone={party.phone ?? ""} email={party.email ?? ""} address={parseAddress(party.address)} hasAddress={!!party.address?.trim()} due={fmtDue(party.rsvp_due)}
-    opts={{ couple: s.couple.names, contact: s.couple.contact, adultsOnly: s.adultsOnly, menu: s.menu, cards: hasFeature("cards"), sms: hasFeature("sms"), smsOk: party.sms_ok }} />;
+    opts={{ couple: s.couple.names, contact: s.couple.contact, adultsOnly: s.adultsOnly, menu: s.menu, cards: hasFeature("cards"), sms: hasFeature("sms"), smsOk: party.sms_ok,
+      mealChangeUntil: (() => { const w = mealWindow(s); return w.open ? w.untilText : ""; })() }} />;
 }

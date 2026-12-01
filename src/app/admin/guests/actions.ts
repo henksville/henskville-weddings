@@ -141,7 +141,7 @@ export async function resetRsvp(fd: FormData) {
   const id = String(fd.get("id"));
   const p = await one<{ label: string }>("SELECT label FROM parties WHERE id=$1", [id]);
   if (!p) return;
-  await q("UPDATE parties SET status='pending', rsvp_at=NULL, rsvp_by=NULL, guest_note=NULL, updated_at=now() WHERE id=$1", [id]);
+  await q("UPDATE parties SET status='pending', rsvp_at=NULL, rsvp_by=NULL, guest_note=NULL, meal_changed_at=NULL, updated_at=now() WHERE id=$1", [id]);
   await q("UPDATE party_members SET menu=NULL WHERE party_id=$1", [id]);
   await q("DELETE FROM guest_sessions WHERE party_id=$1", [id]);
   await audit(me, "guest.rsvp_reset", { party: p.label });
