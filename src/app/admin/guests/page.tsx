@@ -160,6 +160,11 @@ async function Guests({ searchParams }: { searchParams: PageProps<"/admin/guests
       {settings.menu.enabled && <section className="a-panel">
         <h2>{settings.menu.title} tally</h2>
         <p className="a-note">From {menus.length} confirmed guest{menus.length === 1 ? "" : "s"}. Share this with the caterer.</p>
+        <div className="a-row-actions">
+          <a className="a-btn ghost" href="/admin/guests/menu-pdf?kind=tally" download>Download tally (PDF)</a>
+          <a className="a-btn ghost" href="/admin/guests/menu-pdf?kind=guests" download>Download guest meals (PDF)</a>
+          <a className="a-link" href="/admin/guests/menu-pdf?kind=guests&view=1" target="_blank" rel="noopener">Open to print</a>
+        </div>
         <div className="a-tally">
           {groups.map(([title, items]) => (
             <div key={title}><h3>{title}</h3><ul>{items.map(([n, c]) => <li key={n}><span>{n}</span><b>{c}</b></li>)}</ul></div>
