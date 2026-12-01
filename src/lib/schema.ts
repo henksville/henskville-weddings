@@ -153,6 +153,20 @@ CREATE TABLE IF NOT EXISTS updates (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE messages ADD COLUMN IF NOT EXISTS update_id uuid REFERENCES updates(id) ON DELETE SET NULL;
+-- QR check-in add-on: each party's entry code version (re-issuing a code adds one), whether an update email
+-- carries each party's entry pass link, and who was checked in at which event (once per person per event).
+ALTER TABLE parties ADD COLUMN IF NOT EXISTS entry_version int NOT NULL DEFAULT 1;
+ALTER TABLE updates ADD COLUMN IF NOT EXISTS include_pass boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS checkins (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  party_id uuid NOT NULL REFERENCES parties(id) ON DELETE CASCADE,
+  member_id uuid NOT NULL REFERENCES party_members(id) ON DELETE CASCADE,
+  event_id text NOT NULL,
+  checked_in_at timestamptz NOT NULL DEFAULT now(),
+  by_email text,
+  UNIQUE (member_id, event_id)
+);
+CREATE INDEX IF NOT EXISTS checkins_event ON checkins (event_id, checked_in_at DESC);
 CREATE INDEX IF NOT EXISTS messages_queue ON messages (channel, status, created_at);
 CREATE INDEX IF NOT EXISTS messages_party ON messages (party_id, kind, channel);
 CREATE TABLE IF NOT EXISTS gifts (

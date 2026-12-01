@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --no-warnings --test tests/compliance.test.mjs tests/auth.test.mjs tests/guests.test.mjs tests/messages.test.mjs tests/stripe.test.mjs tests/uploads.test.mjs tests/platform.test.mjs tests/intake.test.mjs tests/menu-pdf.test.mjs"
+    "test": "node --experimental-strip-types --no-warnings --test tests/compliance.test.mjs tests/auth.test.mjs tests/guests.test.mjs tests/messages.test.mjs tests/stripe.test.mjs tests/uploads.test.mjs tests/platform.test.mjs tests/intake.test.mjs tests/menu-pdf.test.mjs tests/checkin.test.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

@@ -103,7 +103,7 @@ async function Body() {
       <section className="a-panel">
         <h2>Choose guests</h2>
         <InvitePicker rows={rows} smsOn={smsReady() || process.env.NODE_ENV !== "production"} smsFeature={smsFeature} autoReminders={autoOn}
-          brand={brandOf(site)} listName={site.restricted.enabled ? site.restricted.name : null} menu={site.menu.enabled}
+          brand={brandOf(site)} listName={site.restricted.enabled ? site.restricted.name : null} menu={site.menu.enabled} checkin={hasFeature("checkin")}
           sampleEvents={chaptersFor(content, true).map((ch) => ({ title: ch.title, date: ch.date }))} />
       </section>
 

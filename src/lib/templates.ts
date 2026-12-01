@@ -10,7 +10,8 @@ export type Brand = {
 };
 /** events: the chapters this guest is invited to, e.g. [{ title: "The Ceremony & Reception", date: "Sunday, September 19, 2027" }]. */
 /** due: their RSVP deadline as YYYY-MM-DD, shown as "Please reply by ...". */
-export type Recipient = { firstNames: string; password: string; events?: { title: string; date: string }[]; due?: string | null; menu?: boolean };
+/** passUrl: their wedding-day entry pass (QR check-in add-on), when an update includes it. */
+export type Recipient = { firstNames: string; password: string; events?: { title: string; date: string }[]; due?: string | null; menu?: boolean; passUrl?: string };
 
 export const MAX_REMINDERS = 5;
 export const HOURLY_LIMIT = 50;
@@ -106,7 +107,7 @@ export function smsSegments(s: string): number {
 }
 
 // ---------- Update messages written by the couple ----------
-export type UpdateContent = { subject: string; body: string; sms: string; includePassword: boolean };
+export type UpdateContent = { subject: string; body: string; sms: string; includePassword: boolean; includePass?: boolean };
 export const UPDATE_SMS_MAX = 320; // two text segments, including the sign-off below
 
 /** {names} in a message becomes the guest's first names. */
@@ -114,7 +115,8 @@ const fill = (s: string, r: Recipient) => s.replace(/\{names\}/gi, r.firstNames)
 
 export function updateSmsText(b: Brand, u: UpdateContent, r: Recipient): string {
   const pw = u.includePassword ? ` Your password: ${r.password} at ${b.domain}.` : "";
-  return gsmSafe(`${b.names}: ${fill(u.sms.trim(), r)}${pw} Reply STOP to opt out.`);
+  const pass = u.includePass && r.passUrl ? ` Your entry pass: ${r.passUrl}` : "";
+  return gsmSafe(`${b.names}: ${fill(u.sms.trim(), r)}${pw}${pass} Reply STOP to opt out.`);
 }
 
 export function updateEmail(b: Brand, u: UpdateContent, r: Recipient) {
@@ -128,6 +130,7 @@ export function updateEmail(b: Brand, u: UpdateContent, r: Recipient) {
   <p style="font-size:17px;line-height:1.6">Dear ${esc(r.firstNames)},</p>
   ${paras.map((x) => `<p style="font-size:17px;line-height:1.6">${esc(x).replace(/\n/g, "<br>")}</p>`).join("\n  ")}
   ${u.includePassword ? `${pwBox(b, r.password)}<p style="text-align:center"><a href="https://${esc(b.domain)}" style="color:${c.highlight}">${esc(b.domain)}</a></p>` : ""}
+  ${u.includePass && r.passUrl ? `<p style="text-align:center;margin:26px 0 8px"><a href="${esc(r.passUrl)}" style="display:inline-block;background:${c.primary};color:#ffffff;text-decoration:none;padding:14px 26px;letter-spacing:.18em;text-transform:uppercase;font-size:12px">Open your entry pass</a></p><p style="text-align:center;font-size:13px;color:${c.muted}">One QR code for your whole party. Show it at the door; it works once at each event.</p>` : ""}
   <p style="font-size:17px;margin-top:22px">With love,<br>${esc(b.names)}</p>`, false);
   return { subject: fill(u.subject.trim(), r), text, html };
 }

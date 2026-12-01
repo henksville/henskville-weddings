@@ -7,6 +7,8 @@ import { getSettings } from "@/lib/settings";
 import { choiceLines } from "@/lib/menu";
 import { TZ } from "@/lib/tz";
 import { mealWindow } from "@/lib/meal-change";
+import { hasFeature } from "@/lib/plans";
+import { EntryPass } from "../entry-pass";
 
 export const metadata = { title: "Your reservation" };
 
@@ -55,6 +57,7 @@ async function Reservation({ searchParams }: { searchParams: SP }) {
           : menuOn && w.until && !w.open ? `Meal choices closed on ${w.untilText}. `
           : menuOn && !w.until ? "Choices are locked. " : ""}
         If something changes, please contact {s.couple.contact} directly and they can reopen your reply.</p>
+      {hasFeature("checkin") && !party.preview && <EntryPass partyId={party.id} label={party.label} />}
       <div className="rule"><i /></div>
       <div className="g-row"><Link className="g-btn ghost" href="/welcome">See the invitation again</Link><Link className="g-btn" href="/home">Go to the wedding website</Link></div>
     </div>

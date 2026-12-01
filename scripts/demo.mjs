@@ -16,6 +16,8 @@ const port = plan === "essential" ? 3001 : 3002;
 const env = {
   ...process.env,
   HSK_PACKAGE: plan === "signature" ? "full" : "limited",
+  // The Signature demo also shows the QR check-in add-on (a paid extra on any package).
+  HSK_ADDONS: plan === "signature" ? "checkin" : "",
   LOCAL_DATA_DIR: `./.data/demo-${plan}`,
   NEXT_DIST_DIR: `.next-demo-${plan}`,
   COOKIE_PREFIX: `demo${plan}`,

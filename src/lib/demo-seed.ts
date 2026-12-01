@@ -16,7 +16,7 @@ const LAST = ["Bello", "Carter", "Diallo", "Evans", "Fofana", "Garcia", "Huang",
 const STATUS = ["attending", "attending", "attending", "declined", "pending", "pending"] as const;
 
 /** Guest and visitor data a nightly reset clears. Admin accounts and sign-ins are kept. */
-export const DEMO_DATA_TABLES = ["guest_uploads", "guest_previews", "gifts", "updates", "messages", "guest_attempts", "guest_sessions", "party_members", "parties", "site_content", "audit_log"];
+export const DEMO_DATA_TABLES = ["checkins", "guest_uploads", "guest_previews", "gifts", "updates", "messages", "guest_attempts", "guest_sessions", "party_members", "parties", "site_content", "audit_log"];
 
 /**
  * Fills an EMPTY demo database. `key` is the site's TOTP_ENCRYPTION_KEY (guest passwords are derived from it).

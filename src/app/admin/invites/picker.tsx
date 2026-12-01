@@ -21,13 +21,13 @@ const FILTERS = {
 type F = keyof typeof FILTERS;
 
 /** smsFeature: texts are part of this client's package. smsOn: the text service is connected. */
-export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoReminders, sampleEvents, menu }: {
+export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoReminders, sampleEvents, menu, checkin = false }: {
   rows: Row[]; smsOn: boolean; smsFeature: boolean; brand: Brand; listName: string | null; autoReminders: boolean;
-  sampleEvents: { title: string; date: string }[]; menu: boolean;
+  sampleEvents: { title: string; date: string }[]; menu: boolean; checkin?: boolean;
 }) {
   const [filter, setFilter] = useState<F>("new");
   const [kind, setKind] = useState<Kind | "update">("invite");
-  const [upd, setUpd] = useState({ subject: "", body: "", sms: "", includePassword: false });
+  const [upd, setUpd] = useState({ subject: "", body: "", sms: "", includePassword: false, includePass: false });
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState<"last" | "first">("last");
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -53,7 +53,7 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
   const allOn = shown.length > 0 && shown.every((r) => picked.has(r.id));
   const chosen = rows.filter((r) => picked.has(r.id));
   const reach = { email: chosen.filter((r) => r.has_email).length, sms: chosen.filter((r) => r.has_phone && r.sms_ok).length };
-  const sample = { firstNames: chosen[0]?.first_name || "Adaeze", password: "ABCDEFG-XXXX", events: sampleEvents, menu, due: kind === "invite" ? (chosen[0]?.rsvp_due ?? addDays(todayCentral(), win)) : (chosen[0]?.rsvp_due ?? null) };
+  const sample = { firstNames: chosen[0]?.first_name || "Adaeze", password: "ABCDEFG-XXXX", events: sampleEvents, menu, passUrl: `https://${brand.domain}/pass/example`, due: kind === "invite" ? (chosen[0]?.rsvp_due ?? addDays(todayCentral(), win)) : (chosen[0]?.rsvp_due ?? null) };
   const mail = kind === "update" ? updateEmail(brand, upd, sample) : emailContent(brand, kind, sample);
   const text = kind === "update" ? updateSmsText(brand, upd, sample) : smsText(brand, kind, sample);
   const total = (email ? reach.email : 0) + (sms ? reach.sms : 0);
@@ -145,6 +145,7 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
             <p className={text.length > UPDATE_SMS_MAX ? "a-err" : "a-note"}>{text.length} of {UPDATE_SMS_MAX} characters, including &ldquo;{brand.names}:&rdquo; and the opt-out note</p>
           </>}
           <label className="a-check"><input type="checkbox" name="includePassword" checked={upd.includePassword} onChange={(e) => setUpd({ ...upd, includePassword: e.target.checked })} /> Include each guest&rsquo;s password and the website link</label>
+          {checkin && <label className="a-check"><input type="checkbox" name="includePass" checked={upd.includePass} onChange={(e) => setUpd({ ...upd, includePass: e.target.checked })} /> Include each guest&rsquo;s wedding-day entry pass (QR code link). Only guests who said yes get one.</label>}
         </fieldset>
       )}
 

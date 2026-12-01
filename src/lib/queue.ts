@@ -5,7 +5,8 @@ import { sendSms, smsReady } from "./sms";
 import { revealPw } from "./guests";
 import { cleanWindow, type RsvpWindow } from "./deadline";
 import { emailContent, HOURLY_LIMIT, MAX_REMINDERS, smsText, updateEmail, updateSmsText, type Channel, type Kind } from "./templates";
-import { getSettings } from "./settings";
+import { getSettings, siteUrl } from "./settings";
+import { codeOf } from "./checkin-db";
 import { brandOf } from "./settings-core";
 import { getContent } from "./content";
 import { chaptersFor } from "./content-defaults";
@@ -15,7 +16,7 @@ import { TZ } from "./tz";
 export type MsgKind = Kind | "update";
 
 type Msg = { id: string; party_id: string | null; channel: Channel; kind: MsgKind; update_id: string | null };
-type PartyRow = { id: string; status: string; email: string | null; phone: string | null; sms_ok: boolean; ceremony: boolean; pw_enc: string; names: string; due: string };
+type PartyRow = { entry_version: number; id: string; status: string; email: string | null; phone: string | null; sms_ok: boolean; ceremony: boolean; pw_enc: string; names: string; due: string };
 
 /** How many of this channel's hourly allowance were used in the last 60 minutes. */
 export async function usedThisHour(channel: Channel) {
@@ -31,7 +32,7 @@ async function finish(id: string, status: string, extra: { to?: string | null; p
 
 async function deliver(m: Msg) {
   const p = m.party_id ? await one<PartyRow>(
-    `SELECT p.id, p.status, p.email, p.phone, p.sms_ok, p.ceremony, p.pw_enc,
+    `SELECT p.id, p.status, p.email, p.phone, p.sms_ok, p.ceremony, p.pw_enc, p.entry_version,
             coalesce(p.rsvp_due, to_char((now() AT TIME ZONE $2)::date + p.rsvp_window, 'YYYY-MM-DD')) AS due, string_agg(trim(pm.title || ' ' || pm.first_name), ' & ' ORDER BY pm.position) AS names
        FROM parties p LEFT JOIN party_members pm ON pm.party_id=p.id WHERE p.id=$1 GROUP BY p.id`, [m.party_id, TZ]) : null;
   if (!p) return finish(m.id, "skipped", { error: "Guest was removed." });
@@ -42,11 +43,13 @@ async function deliver(m: Msg) {
   const r = { firstNames: p.names || "friend", password: revealPw(p.pw_enc), events, due: p.due, menu: settings.menu.enabled };
   // The first invitation that goes out starts the guest's 60 days to reply.
   const started = () => m.kind === "invite" ? q("UPDATE parties SET rsvp_due=$2 WHERE id=$1 AND rsvp_due IS NULL", [p.id, p.due]) : null;
-  let upd: { subject: string; body: string; sms: string; includePassword: boolean } | null = null;
+  let upd: { subject: string; body: string; sms: string; includePassword: boolean; includePass: boolean } | null = null;
   if (m.kind === "update") {
-    const u = m.update_id ? await one<{ subject: string | null; body: string | null; sms: string | null; include_password: boolean }>("SELECT subject, body, sms, include_password FROM updates WHERE id=$1", [m.update_id]) : null;
+    const u = m.update_id ? await one<{ subject: string | null; body: string | null; sms: string | null; include_password: boolean; include_pass: boolean }>("SELECT subject, body, sms, include_password, include_pass FROM updates WHERE id=$1", [m.update_id]) : null;
     if (!u) return finish(m.id, "skipped", { error: "The update was removed." });
-    upd = { subject: u.subject ?? "", body: u.body ?? "", sms: u.sms ?? "", includePassword: u.include_password };
+    upd = { subject: u.subject ?? "", body: u.body ?? "", sms: u.sms ?? "", includePassword: u.include_password, includePass: u.include_pass && hasFeature("checkin") };
+    // Each coming party's own wedding-day entry pass (QR check-in add-on).
+    if (upd.includePass && p.status === "attending") Object.assign(r, { passUrl: `${await siteUrl()}/pass/${codeOf(p.id, p.entry_version)}` });
   }
 
   if (m.channel === "email") {

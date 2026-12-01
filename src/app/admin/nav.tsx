@@ -2,7 +2,7 @@ import Link from "next/link";
 import { hasFeature } from "@/lib/plans";
 import { demoMode } from "@/lib/demo";
 
-type Key = "home" | "guests" | "invites" | "cards" | "content" | "uploads" | "gifts" | "settings";
+type Key = "home" | "guests" | "invites" | "cards" | "content" | "uploads" | "gifts" | "checkin" | "settings";
 
 /** Sections the client's package includes. Pages and actions check the package again on the server. */
 export function AdminNav({ active }: { active: Key }) {
@@ -21,6 +21,7 @@ export function AdminNav({ active }: { active: Key }) {
       {item("content", "/admin/content", "Site content")}
       {hasFeature("uploads") && item("uploads", "/admin/uploads", "Guest photos")}
       {hasFeature("gifts") && item("gifts", "/admin/gifts", "Gifts")}
+      {hasFeature("checkin") && item("checkin", "/admin/checkin", "Check-in")}
       {item("settings", "/admin/settings", "Settings")}
     </nav>
     </>

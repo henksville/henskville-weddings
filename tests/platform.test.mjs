@@ -1,7 +1,7 @@
 // Package rules and client settings: what each client gets, and what the couple can and cannot change.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { featuresOf, hasFeature, packageOf, FEATURES } from "../src/lib/plans.ts";
+import { featuresOf, hasFeature, packageOf, FEATURES, ADDON_ONLY } from "../src/lib/plans.ts";
 import { DEFAULT_SETTINGS, cleanSettings, cleanImage, navItems, themeVars, withDefaults, THEME_PRESETS } from "../src/lib/settings-core.ts";
 
 test("Essential (limited) has none of the Signature-only features", () => {
@@ -10,9 +10,16 @@ test("Essential (limited) has none of the Signature-only features", () => {
   for (const f of Object.keys(FEATURES)) assert.equal(hasFeature(f, env), false, f);
 });
 
-test("Signature (full) has every feature", () => {
+test("Signature (full) has every feature except paid add-ons", () => {
   const env = { HSK_PACKAGE: "full" };
-  for (const f of Object.keys(FEATURES)) assert.equal(hasFeature(f, env), true, f);
+  for (const f of Object.keys(FEATURES)) assert.equal(hasFeature(f, env), !ADDON_ONLY.includes(f), f);
+  assert.equal(hasFeature("checkin", env), false, "QR check-in is a $150 add-on, even on Signature");
+});
+
+test("the QR check-in add-on works on both packages", () => {
+  assert.equal(hasFeature("checkin", { HSK_PACKAGE: "limited", HSK_ADDONS: "checkin" }), true);
+  assert.equal(hasFeature("checkin", { HSK_PACKAGE: "full", HSK_ADDONS: "sms,checkin" }), true);
+  assert.equal(hasFeature("menu", { HSK_PACKAGE: "limited", HSK_ADDONS: "checkin" }), false);
 });
 
 test("a missing or unknown package is treated as the smaller one", () => {

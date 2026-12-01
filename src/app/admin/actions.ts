@@ -1,4 +1,5 @@
 "use server";
+import { afterAdminSignIn } from "@/lib/admin-next";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { q, one } from "@/lib/db";
@@ -69,7 +70,7 @@ export async function demoSignIn(_: FormState, fd: FormData): Promise<FormState>
     ?? (await one<{ id: string; email: string }>("INSERT INTO admins (email, name, role) VALUES ($1,'Demo','owner') ON CONFLICT (email) DO UPDATE SET disabled=false RETURNING id, email", [email]));
   await startSession(admin!.id, "full");
   await audit(admin, "login.demo");
-  redirect("/admin");
+  redirect(await afterAdminSignIn());
 }
 
 // ---------- Step 2: code -> half-signed-in session, then two-step ----------
@@ -125,7 +126,7 @@ export async function verifyMfa(_: FormState, fd: FormData): Promise<FormState> 
     await q("UPDATE admins SET totp_last_step=$2 WHERE id=$1", [admin.id, step]);
     await upgradeToFull(admin.id, admin.session_id);
     await audit(admin, "login.success", { method: "authenticator" });
-    redirect("/admin");
+    redirect(await afterAdminSignIn());
   }
 
   const rc = normaliseRecovery(input);

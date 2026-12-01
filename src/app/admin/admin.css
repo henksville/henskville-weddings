@@ -176,3 +176,21 @@
 .c-page-row { display: grid; grid-template-columns: 1fr 12rem; gap: 1rem; align-items: center; border-bottom: 1px solid var(--a-line, #e5e1d8); padding: .4rem 0; }
 .c-page-row .a-check { margin: 0; }
 @media (max-width: 700px) { .c-page-row { grid-template-columns: 1fr; gap: 0; } }
+
+/* Wedding-day check-in (add-on): big, glanceable results for the door. */
+.ck-center { text-align: center; max-width: 520px; margin: 2rem auto; }
+.ck-event { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; }
+.ck-event select { font: inherit; padding: .5rem .6rem; }
+.ck-card { border-width: 3px; border-style: solid; }
+.ck-ok { border-color: #2f5a3c; background: #f1f7f1; }
+.ck-bad { border-color: #8a2a2a; background: #fbefee; }
+.ck-big { font-size: 1.7rem; letter-spacing: .08em; text-transform: uppercase; margin: 0; color: #2f5a3c; }
+.ck-bad .ck-big { color: #8a2a2a; }
+.ck-warn { color: #8a2a2a; font-weight: 600; font-size: 1.1rem; }
+.ck-people { list-style: none; padding: 0; margin: 1rem 0; }
+.ck-people li { padding: .7rem 0; border-bottom: 1px solid var(--rule); font-size: 1.15rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.ck-people li.in { opacity: .55; }
+.ck-people input { width: 1.4rem; height: 1.4rem; vertical-align: middle; margin-right: .5rem; }
+.ck-list { list-style: none; padding: 0; }
+.ck-list li { padding: .45rem 0; border-bottom: 1px solid var(--rule); }
+.a-kpi.on { outline: 2px solid var(--c-primary); }

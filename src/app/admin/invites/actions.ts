@@ -41,12 +41,12 @@ export async function queueMessages(_: InviteState, fd: FormData): Promise<Invit
   }
   let updateId: string | null = null;
   if (kind === "update") {
-    const u = { subject: String(fd.get("subject") || ""), body: String(fd.get("body") || ""), sms: String(fd.get("smsBody") || ""), includePassword: fd.get("includePassword") === "on" };
+    const u = { subject: String(fd.get("subject") || ""), body: String(fd.get("body") || ""), sms: String(fd.get("smsBody") || ""), includePassword: fd.get("includePassword") === "on", includePass: fd.get("includePass") === "on" && hasFeature("checkin") };
     const err = updateError(brandOf(await getSettings()), u, channels);
     if (err) return { error: err };
     const row = await one<{ id: string }>(
-      "INSERT INTO updates (subject, body, sms, include_password, channels, created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
-      [channels.includes("email") ? u.subject.trim() : null, channels.includes("email") ? u.body.trim() : null, channels.includes("sms") ? u.sms.trim() : null, u.includePassword, channels.join("+"), me.email]);
+      "INSERT INTO updates (subject, body, sms, include_password, include_pass, channels, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id",
+      [channels.includes("email") ? u.subject.trim() : null, channels.includes("email") ? u.body.trim() : null, channels.includes("sms") ? u.sms.trim() : null, u.includePassword, u.includePass, channels.join("+"), me.email]);
     updateId = row!.id;
   }
   const r = await enqueue(ids, channels, kind, me.email, fd.get("resend") === "on", updateId, cleanWindow(fd.get("window")));

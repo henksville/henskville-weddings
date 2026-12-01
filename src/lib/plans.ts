@@ -10,13 +10,17 @@ export const FEATURES = {
   uploads: "Guest photo and video sharing",
   cards: "Printed invitation cards, with mailing addresses on the RSVP",
   viewAsGuest: "View the site as a guest",
+  checkin: "Wedding-day QR check-in at the door",
 } as const;
 export type Feature = keyof typeof FEATURES;
 export type Package = "limited" | "full";
 
+/** Paid extras on any package, never included automatically (switched on with HSK_ADDONS). */
+export const ADDON_ONLY: readonly Feature[] = ["checkin"];
+
 export const PACKAGES: Record<Package, { label: string; features: Feature[] }> = {
   limited: { label: "Essential", features: [] },
-  full: { label: "Signature", features: Object.keys(FEATURES) as Feature[] },
+  full: { label: "Signature", features: (Object.keys(FEATURES) as Feature[]).filter((f) => !ADDON_ONLY.includes(f)) },
 };
 
 type Env = Record<string, string | undefined>;

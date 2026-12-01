@@ -90,3 +90,8 @@
 .g-hero-bg { background: center / cover no-repeat; position: relative; }
 .g-hero-bg::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--c-bg) 82%, transparent); }
 .g-hero-bg .g-hero-in { position: relative; }
+
+/* Wedding-day entry pass (QR check-in add-on). */
+.g-pass { text-align: center; }
+.g-pass-qr { width: min(260px, 70vw); margin: .8rem auto; background: #fff; padding: 10px; border: 1px solid var(--c-line); }
+.g-pass-qr svg { display: block; width: 100%; height: auto; }

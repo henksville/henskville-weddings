@@ -19,6 +19,9 @@ import { getSettings } from "@/lib/settings";
 import { choiceLines } from "@/lib/menu";
 import { hasFeature } from "@/lib/plans";
 import { can } from "@/lib/auth";
+import { codeFor, eventsOfSite, timeOf } from "@/lib/checkin-db";
+import { q as query } from "@/lib/db";
+import { reissueEntryCode } from "../../checkin/actions";
 
 export default function PartyPage({ params, searchParams }: PageProps<"/admin/guests/[id]">) {
   return (
@@ -113,6 +116,8 @@ async function Detail({ params, searchParams }: { params: PageProps<"/admin/gues
         {p.card_wanted && <MailedButton ids={[id]} mailed={!!p.card_mailed_at} />}
       </section>}
 
+      {hasFeature("checkin") && <EntryPassPanel id={id} status={p.status} />}
+
       {hasFeature("viewAsGuest") && <section className="a-panel">
         <h2>View as guest</h2>
         <p className="a-note">Opens the guest website in a new tab, exactly as this guest would see it. It is read-only: replies and gifts are not saved, and their real reply does not change. The preview ends after an hour or when you click Exit preview.</p>
@@ -133,5 +138,25 @@ async function Detail({ params, searchParams }: { params: PageProps<"/admin/gues
         }} titles={titles} opts={opts} />
       </section>
     </>
+  );
+}
+
+/** QR check-in add-on: this party's pass, where they've been checked in, and re-issuing the code if it leaked. */
+async function EntryPassPanel({ id, status }: { id: string; status: string }) {
+  const c = await codeFor(id);
+  const events = await eventsOfSite();
+  const ins = await query<{ event_id: string; name: string; at: string; by_email: string | null }>(
+    `SELECT c.event_id, trim(m.first_name || ' ' || m.last_name) AS name, c.checked_in_at::text AS at, c.by_email
+       FROM checkins c JOIN party_members m ON m.id=c.member_id WHERE c.party_id=$1 ORDER BY c.checked_in_at`, [id]);
+  return (
+    <section className="a-panel">
+      <h2>Entry pass</h2>
+      <p className="a-note">{status === "attending" ? "They see this pass on Your reservation, and you can email it from Invitations (update)." : "Only guests who said yes see their pass."} Staff scan it at the door; it works once per event for each person.</p>
+      {c && <p className="a-row-actions"><Link className="a-link" href={`/admin/checkin/${c.code}`}>Open their check-in page</Link></p>}
+      {ins.length ? <ul className="ck-list">{ins.map((x, i) => <li key={i}>{x.name} · {events.find((e) => e.id === x.event_id)?.title ?? x.event_id} · {timeOf(x.at)}{x.by_email ? ` · ${x.by_email}` : ""}</li>)}</ul>
+        : <p className="a-note">Not checked in anywhere yet.</p>}
+      <form action={reissueEntryCode}><input type="hidden" name="id" value={id} />
+        <button className="a-link danger">Issue a new code (the old QR stops working)</button></form>
+    </section>
   );
 }
