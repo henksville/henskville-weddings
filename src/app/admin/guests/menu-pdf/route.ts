@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { connection, type NextRequest } from "next/server";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { q } from "@/lib/db";
@@ -22,6 +22,7 @@ const loadFonts = () => (fonts ??= (async () => {
 // choices and allergy notes). &view=1 opens it in the browser for printing instead of downloading.
 // Any signed-in admin, planners included: they pass these to the caterer.
 export async function GET(req: NextRequest) {
+  await connection(); // always per request: never prerendered at build time
   const missing = featureMissing("menu");
   if (missing) return missing;
   const me = await currentAdmin("full");
