@@ -79,6 +79,9 @@
 .a-tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: 1.2rem; }
 .a-tabs button { font: inherit; font-size: .9rem; padding: .5rem .9rem; border: 1px solid var(--c-line); background: #fff; cursor: pointer; }
 .a-tabs button.on { background: var(--c-primary); color: var(--c-bg); border-color: var(--c-primary); }
+.a-tabs a { font: inherit; font-size: .9rem; padding: .5rem .9rem; border: 1px solid var(--c-line); background: #fff; color: var(--c-ink); text-decoration: none; }
+.a-tabs a.on { background: var(--c-primary); color: var(--c-bg); border-color: var(--c-primary); }
+.a-subnav { margin-top: -.4rem; }
 .c-body h3 { font-size: 1.2rem; margin: .8rem 0 .6rem; }
 .c-body h3 small { color: var(--c-muted); font-size: .9rem; }
 .c-body hr { border: 0; border-top: 1px solid var(--c-line); margin: 1.6rem 0; }

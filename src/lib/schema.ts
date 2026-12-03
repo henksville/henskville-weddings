@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS admins (
   created_by uuid,
   last_login_at timestamptz
 );
+-- Which email notices each admin wants (see notify-core.ts); nothing saved means everything is on.
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS notify jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE admins DROP CONSTRAINT IF EXISTS admins_role_check;
 ALTER TABLE admins ADD CONSTRAINT admins_role_check CHECK (role IN ('platform','owner','admin','planner'));
 CREATE TABLE IF NOT EXISTS admin_login_codes (

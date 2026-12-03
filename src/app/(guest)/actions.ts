@@ -11,7 +11,10 @@ import { getSettings, siteUrl } from "@/lib/settings";
 import { hasFeature } from "@/lib/plans";
 import { requireFeature } from "@/lib/features";
 import { sendPassAfterRsvp } from "@/lib/passes";
+import { notifyAdmins } from "@/lib/notify";
 import { addressError, cleanAddress, cleanEmail, formatAddress, menuError, normaliseGuestPassword, normalisePhone, type MailAddress, type MenuChoice } from "@/lib/guestcore";
+
+const personName = (m: { first_name: string; last_name: string }) => `${m.first_name} ${m.last_name}`.trim();
 
 export type GateState = { error?: string } | undefined;
 
@@ -55,7 +58,8 @@ export async function submitRsvp(_: RsvpState, fd: FormData): Promise<RsvpState>
   const by = party.members.find((m) => `${m.first_name} ${m.last_name}`.trim() === p.by) ? p.by : `${party.members[0].first_name} ${party.members[0].last_name}`.trim();
 
   if (!p.attending) {
-    await q("UPDATE parties SET status='declined', guest_note=$2, rsvp_at=now(), rsvp_by=$3, updated_at=now() WHERE id=$1 AND status='pending'", [party.id, note || null, by]);
+    const declined = await one("UPDATE parties SET status='declined', guest_note=$2, rsvp_at=now(), rsvp_by=$3, updated_at=now() WHERE id=$1 AND status='pending' RETURNING id", [party.id, note || null, by]);
+    if (declined) notifyAdmins("no", { party: party.label, people: party.members.map(personName), note: note || null }, `/admin/guests/${party.id}`);
     // The menu lives in the shared layout, which Next.js keeps between pages; redraw it.
     revalidatePath("/", "layout");
     redirect("/with-love?thanks=1");
@@ -94,6 +98,10 @@ export async function submitRsvp(_: RsvpState, fd: FormData): Promise<RsvpState>
   }
   // QR check-in add-on: their entry pass by email and text (never blocks the reply).
   await sendPassAfterRsvp(party.id);
+  notifyAdmins("yes", {
+    party: party.label, people: party.members.map(personName), note: note || null,
+    meals: menu.enabled ? party.members.map((m, i) => ({ name: personName(m), lines: choiceLines(menu, Object.fromEntries(menu.courses.map((k) => [k.key, p.menus[i]?.[k.key] ?? []]))) })) : [],
+  }, `/admin/guests/${party.id}`);
   // The menu lives in the shared layout, which Next.js keeps between pages; redraw it.
   revalidatePath("/", "layout");
   redirect("/welcome");
@@ -186,6 +194,10 @@ export async function changeMeals(_: MealState, fd: FormData): Promise<MealState
     await q("UPDATE party_members SET menu=$2 WHERE id=$1", [m.id, JSON.stringify(clean)]);
   }
   await audit(null, "guest.meal_changed", { party: party.label, before, after }, party.email ?? undefined);
+  notifyAdmins("changed", {
+    party: party.label, people: party.members.map(personName),
+    mealChanges: party.members.map((m, i) => ({ name: personName(m), before: m.menu ? choiceLines(s.menu, m.menu) : [], after: choiceLines(s.menu, Object.fromEntries(s.menu.courses.map((k) => [k.key, menus[i][k.key] ?? []]))) })),
+  }, `/admin/guests/${party.id}`);
   revalidatePath("/", "layout");
   redirect("/reservation?changed=1");
 }
