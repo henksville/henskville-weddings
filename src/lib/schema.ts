@@ -78,6 +78,7 @@ ALTER TABLE parties ADD COLUMN IF NOT EXISTS ceremony boolean NOT NULL DEFAULT f
 -- Printed invitation card: null = not asked yet, true = mail one, false = digital only.
 ALTER TABLE parties ADD COLUMN IF NOT EXISTS card_wanted boolean;
 ALTER TABLE parties ADD COLUMN IF NOT EXISTS card_mailed_at timestamptz;
+ALTER TABLE parties ADD COLUMN IF NOT EXISTS card_general boolean NOT NULL DEFAULT false;
 -- RSVP deadline (YYYY-MM-DD, local date): 60 days after their first invitation was sent. Admins can change it.
 ALTER TABLE parties ADD COLUMN IF NOT EXISTS rsvp_due text;
 -- Days to reply chosen when the invitation was sent: 60 (usual) or 30 (late invitations, 4 reminders instead of 7).

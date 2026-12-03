@@ -75,7 +75,8 @@ type Diamond = { t: "diamond"; cx: number; cy: number; r: number; color: Color }
 type Fade = { t: "fade"; x0: number; x1: number };
 type El = Text | Box | Diamond | Fade;
 
-export type CardGuest = { names: string; ceremony: boolean; password?: string };
+/** general: the same card for anyone, with no name or password on it (printed in bulk and mailed to whoever asks). */
+export type CardGuest = { names: string; ceremony: boolean; password?: string; general?: boolean };
 
 const PANEL = { x: 184, w: CARD.w - 184, pad: 20 };
 const CX = PANEL.x + PANEL.w / 2;
@@ -137,6 +138,10 @@ function layout(s: Settings, guest: CardGuest, venues: Venue[], metrics: Record<
   if (s.adultsOnly) {
     text("AN ADULTS-ONLY", "display", 5.8, "burgundy", 414, 1.3);
     text("CELEBRATION", "display", 5.8, "burgundy", 424, 1.3);
+  }
+  if (guest.general) {
+    text(`Details at ${s.domain}`, "italic", 8.8, "gold", 450);
+    return els;
   }
   text(`RSVP at ${s.domain}`, "italic", 8.8, "gold", 444);
   text(`Prepared for ${guest.names}`, "italic", 7.6, "soft", 462);

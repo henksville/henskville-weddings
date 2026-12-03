@@ -14,10 +14,10 @@ export async function GET() {
     const s = (v ?? "").replace(/"/g, '""');
     return /^[=+\-@]/.test(s) ? `"'${s}"` : `"${s}"`; // stop spreadsheet formula injection
   };
-  const lines = [["Name", "Address line 1", "Address line 2", "City", "State", "ZIP", "Country", "Full address", "Restricted event guest", "Mailed"].join(",")];
+  const lines = [["Name", "Address line 1", "Address line 2", "City", "State", "ZIP", "Country", "Full address", "Restricted event guest", "Card", "Mailed"].join(",")];
   for (const r of rows) {
     const a = parseAddress(r.address);
-    lines.push([envelopeName(r), a.line1, a.line2, a.city, a.state, a.zip, a.country, r.address, r.ceremony ? "Yes" : "No",
+    lines.push([envelopeName(r), a.line1, a.line2, a.city, a.state, a.zip, a.country, r.address, r.ceremony ? "Yes" : "No", r.card_general ? "General" : "Personalised",
       r.card_mailed_at ? new Date(r.card_mailed_at).toISOString().slice(0, 10) : ""].map(cell).join(","));
   }
   await audit(me, "cards.mailing_list", { count: rows.length });

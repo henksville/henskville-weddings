@@ -8,11 +8,11 @@ import { revealPw } from "./guests";
 import type { CardGuest } from "./card";
 
 export type CardRow = {
-  id: string; label: string; status: string; ceremony: boolean; address: string | null; card_wanted: boolean | null;
+  id: string; label: string; status: string; ceremony: boolean; address: string | null; card_wanted: boolean | null; card_general: boolean;
   card_mailed_at: string | null; pw_enc: string; people: { title?: string; first: string; last: string }[] | null;
 };
 
-const SELECT = `SELECT p.id, p.label, p.status, p.ceremony, p.address, p.card_wanted, p.card_mailed_at, p.pw_enc,
+const SELECT = `SELECT p.id, p.label, p.status, p.ceremony, p.address, p.card_wanted, p.card_general, p.card_mailed_at, p.pw_enc,
   (SELECT json_agg(json_build_object('title', title, 'first', first_name, 'last', last_name) ORDER BY position) FROM party_members WHERE party_id=p.id) AS people
   FROM parties p`;
 const ORDER = ` ORDER BY lower((SELECT last_name FROM party_members WHERE party_id=p.id ORDER BY position LIMIT 1)), lower(p.label)`;
