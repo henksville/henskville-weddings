@@ -9,7 +9,7 @@ import { HOURLY_LIMIT } from "@/lib/templates";
 import { lastFirstLabel } from "@/lib/guestcore";
 import { reminderSettings } from "@/lib/reminders";
 import { addDays, REMINDER_SCHEDULES, todayCentral } from "@/lib/deadline";
-import { AutoReminders } from "./auto";
+import { AutoReminders, SendingSwitch } from "./auto";
 import { AdminNav } from "../nav";
 import { InvitePicker, QueueButtons, type Row } from "./picker";
 import { TZ } from "@/lib/tz";
@@ -75,6 +75,13 @@ async function Body() {
         <div className="a-kpi"><b>{waiting}</b><span>Waiting to send</span></div>
         <div className="a-kpi"><b>{c("email", "failed") + c("sms", "failed")}</b><span>Failed</span></div>
       </div>
+
+      <section className="a-panel">
+        <h2>Sending switches</h2>
+        <p className="a-note">Turn all sending on or off{smsFeature ? ", separately for email and text" : ""}. This covers invitations, automatic reminders and the QR entry passes. While a switch is off, nothing goes out on that channel and anything already waiting stays in the queue until you turn it back on.</p>
+        <SendingSwitch channel="email" on={settings.email} hint="Emails are being sent." offNote="Emails are on hold. Nothing is emailed, and automatic emails (reminders, entry passes) wait until you turn this on." />
+        {smsFeature && <SendingSwitch channel="sms" on={settings.sms} hint={smsReady() ? "Text messages are being sent." : "On, but texts are not connected yet (Twilio is not set up), so none will go out."} offNote="Text messages are on hold. Nothing is texted, including the QR entry pass. Turn this on once your text number is approved." />}
+      </section>
 
       <section className="a-panel">
         <h2>This hour</h2>

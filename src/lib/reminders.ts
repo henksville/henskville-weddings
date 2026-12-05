@@ -5,17 +5,24 @@ import { remindersDueBy, scheduleFor, todayCentral } from "./deadline";
 import { hasFeature } from "./plans";
 import { TZ } from "./tz";
 
-type Settings = { auto: boolean };
+/** auto: automatic RSVP reminders. email / sms: the sending switches. */
+type Settings = { auto: boolean; email: boolean; sms: boolean };
 
-/** Whether automatic RSVP reminders are switched on (they are unless an admin turns them off). */
+/**
+ * The sending switches in Admin > Invitations. Emails are on unless an admin turns them off. Texts are OFF until an
+ * admin turns them on, so nothing is texted while the text-message number is still waiting for approval.
+ * Automatic RSVP reminders are on unless an admin turns them off.
+ */
 export async function reminderSettings(): Promise<Settings> {
   const row = await one<{ data: Partial<Settings> }>("SELECT data FROM site_content WHERE key='rsvp'");
-  return { auto: row?.data?.auto !== false };
+  return { auto: row?.data?.auto !== false, email: row?.data?.email !== false, sms: row?.data?.sms === true };
 }
 
-export async function saveReminderSettings(s: Settings, by: string) {
+/** Saves some of the switches and keeps the others as they are. */
+export async function saveReminderSettings(s: Partial<Settings>, by: string) {
+  const next = { ...(await reminderSettings()), ...s };
   await q(`INSERT INTO site_content (key, data, updated_by, updated_at) VALUES ('rsvp', $1, $2, now())
-           ON CONFLICT (key) DO UPDATE SET data=EXCLUDED.data, updated_by=EXCLUDED.updated_by, updated_at=now()`, [JSON.stringify(s), by]);
+           ON CONFLICT (key) DO UPDATE SET data=EXCLUDED.data, updated_by=EXCLUDED.updated_by, updated_at=now()`, [JSON.stringify(next), by]);
 }
 
 const centralHour = (now = new Date()) =>
@@ -28,11 +35,13 @@ const centralHour = (now = new Date()) =>
  * Texts are only queued once Twilio is connected.
  */
 export async function scheduleReminders(opts: { anyHour?: boolean } = {}) {
-  if (!hasFeature("autoReminders") || !(await reminderSettings()).auto) return 0;
+  const sw = await reminderSettings();
+  if (!hasFeature("autoReminders") || !sw.auto) return 0;
+  if (!sw.email && !sw.sms) return 0; // everything is on hold: do not use up the reminders, they catch up when sending is switched on
   const hour = centralHour();
   if (!opts.anyHour && (hour < 9 || hour >= 19)) return 0;
   const today = todayCentral();
-  const textsOn = hasFeature("sms") && (smsReady() || process.env.NODE_ENV !== "production");
+  const textsOn = sw.sms && hasFeature("sms") && (smsReady() || process.env.NODE_ENV !== "production");
   const rows = await q<{ id: string; email: string | null; phone: string | null; sms_ok: boolean; auto_reminders: number; rsvp_due: string; rsvp_window: number; recent: boolean }>(
     `SELECT p.id, p.email, p.phone, p.sms_ok, p.auto_reminders, p.rsvp_due, p.rsvp_window,
             EXISTS (SELECT 1 FROM messages m WHERE m.party_id=p.id AND m.kind IN ('reminder','invite') AND m.status IN ('queued','sending','sent')
@@ -49,7 +58,7 @@ export async function scheduleReminders(opts: { anyHour?: boolean } = {}) {
     if (!claimed) continue;
     if (r.recent) continue; // they heard from us in the last two days (a manual reminder or their invitation); skip this one
     const batch = `auto-${due}`;
-    if (r.email) { await q("INSERT INTO messages (party_id, channel, kind, batch, created_by) VALUES ($1,'email','reminder',$2,'automatic')", [r.id, batch]); queued++; }
+    if (r.email && sw.email) { await q("INSERT INTO messages (party_id, channel, kind, batch, created_by) VALUES ($1,'email','reminder',$2,'automatic')", [r.id, batch]); queued++; }
     if (textsOn && r.phone && r.sms_ok) { await q("INSERT INTO messages (party_id, channel, kind, batch, created_by) VALUES ($1,'sms','reminder',$2,'automatic')", [r.id, batch]); queued++; }
   }
   return queued;

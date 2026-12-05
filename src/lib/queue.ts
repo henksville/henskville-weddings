@@ -13,6 +13,7 @@ import { getContent } from "./content";
 import { chaptersFor } from "./content-defaults";
 import { hasFeature } from "./plans";
 import { TZ } from "./tz";
+import { reminderSettings } from "./reminders";
 
 export type MsgKind = Kind | "update";
 
@@ -114,7 +115,9 @@ export async function processQueue(maxPerChannel = HOURLY_LIMIT) {
   // Anything stuck mid-send for 15 minutes (for example a timeout) goes back to the queue.
   await q("UPDATE messages SET status='queued' WHERE status='sending' AND attempted_at < now() - interval '15 minutes'");
   const report: Record<Channel, number> = { email: 0, sms: 0 };
+  const sending = await reminderSettings();
   for (const channel of ["email", "sms"] as const) {
+    if (!sending[channel]) continue; // switched off in Admin > Invitations: messages stay waiting, nothing goes out
     if (channel === "sms" && (!hasFeature("sms") || (!smsReady() && process.env.NODE_ENV === "production"))) continue;
     const room = Math.min(HOURLY_LIMIT - (await usedThisHour(channel)), maxPerChannel);
     if (room <= 0) continue;

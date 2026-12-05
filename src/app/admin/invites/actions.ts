@@ -5,7 +5,7 @@ import { q, one } from "@/lib/db";
 import { audit, currentAdmin } from "@/lib/auth";
 import { enqueue, processQueue, type MsgKind } from "@/lib/queue";
 import { smsReady } from "@/lib/sms";
-import { saveReminderSettings } from "@/lib/reminders";
+import { reminderSettings, saveReminderSettings } from "@/lib/reminders";
 import { cleanWindow } from "@/lib/deadline";
 import { HOURLY_LIMIT } from "@/lib/templates";
 import { updateError, type Channel } from "@/lib/templates";
@@ -39,6 +39,9 @@ export async function queueMessages(_: InviteState, fd: FormData): Promise<Invit
   if (channels.includes("sms") && !smsReady() && process.env.NODE_ENV === "production") {
     return { error: "Text messages are not connected yet. Add the Twilio settings in Vercel once your number is approved, or send by email only." };
   }
+  const sw = await reminderSettings();
+  if (channels.includes("sms") && !sw.sms) return { error: "Texts are switched off. Turn on \"Send text messages\" at the top of this page first." };
+  if (channels.includes("email") && !sw.email) return { error: "Emails are switched off. Turn on \"Send emails\" at the top of this page first." };
   let updateId: string | null = null;
   if (kind === "update") {
     const u = { subject: String(fd.get("subject") || ""), body: String(fd.get("body") || ""), sms: String(fd.get("smsBody") || ""), includePassword: fd.get("includePassword") === "on", includePass: fd.get("includePass") === "on" && hasFeature("checkin") };
@@ -87,4 +90,15 @@ export async function cancelQueued(): Promise<InviteState> {
   await audit(me, "messages.cancelled", { count: rows.length });
   revalidatePath("/admin/invites");
   return { ok: true, message: `Cancelled ${rows.length} waiting message${rows.length === 1 ? "" : "s"}.` };
+}
+
+/** Switches all sending on or off for one channel: automatic reminders, entry passes, invitations, everything. */
+export async function setSending(channel: "email" | "sms", on: boolean) {
+  const me = await sender();
+  if (demoBlocked()) return;
+  if (channel !== "email" && channel !== "sms") return;
+  if (channel === "sms") requireFeature("sms");
+  await saveReminderSettings({ [channel]: on }, me.email);
+  await audit(me, `sending.${channel}_${on ? "on" : "off"}`, {});
+  revalidatePath("/admin/invites");
 }
