@@ -1,5 +1,6 @@
 "use client";
 import { titleOptions } from "@/lib/titles";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { importGuests, saveParty, revealPassword, regeneratePassword, resetRsvp, deleteParty, type GuestFormState } from "./actions";
 
@@ -7,6 +8,7 @@ const Msg = ({ s }: { s: GuestFormState }) => (
   <>
     {s?.error && <p className="a-err" role="alert">{s.error}</p>}
     {s?.message && <p className="a-ok">{s.message}</p>}
+    {s?.resend && <p><Link href="/admin/invites">Go to Invitations to send it again</Link></p>}
   </>
 );
 

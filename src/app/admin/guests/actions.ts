@@ -10,7 +10,7 @@ import { cleanEmail, cleanTitle, normalisePhone, partyLabel } from "@/lib/guestc
 import { createParty, importGuestRows, readGuestSheet } from "@/lib/guest-import";
 import { demoBlocked } from "@/lib/demo";
 
-export type GuestFormState = { ok?: boolean; error?: string; message?: string; password?: string } | undefined;
+export type GuestFormState = { ok?: boolean; error?: string; message?: string; password?: string; resend?: boolean } | undefined;
 
 async function requireStaff() {
   const me = await currentAdmin("full");
@@ -74,7 +74,7 @@ export async function saveParty(_: GuestFormState, fd: FormData): Promise<GuestF
     redirect(`/admin/guests/${newId}?created=1`);
   }
 
-  const party = await one<{ id: string }>("SELECT id FROM parties WHERE id=$1", [id]);
+  const party = await one<{ id: string; email: string | null; phone: string | null }>("SELECT id, email, phone FROM parties WHERE id=$1", [id]);
   if (!party) return { error: "This party no longer exists." };
   await q(`UPDATE parties SET label=$2, email=$3, phone=$4, address=$5, relationship=$6, admin_notes=$7, sms_ok=$8, ceremony=$9, card_wanted=$10, updated_at=now() WHERE id=$1`,
     [id, partyLabel(members), extra.email || null, extra.phone || null, extra.address || null, extra.relationship || null, extra.admin_notes || null, extra.sms_ok, extra.ceremony, extra.card_wanted]);
@@ -88,6 +88,13 @@ export async function saveParty(_: GuestFormState, fd: FormData): Promise<GuestF
   await audit(me, "guest.updated", { party: partyLabel(members) });
   revalidatePath(`/admin/guests/${id}`);
   revalidatePath("/admin/guests");
+  // A corrected email or phone: messages only ever go to the saved contact, and what was sent to the old one no longer
+  // counts as sent, so the invitation can go out again. Say so, because the old address's owner still has the password.
+  const changed = (extra.email && extra.email !== (party.email ?? "").toLowerCase()) || (extra.phone && extra.phone !== (party.phone ?? ""));
+  if (changed) {
+    const oldSent = await one<{ n: number }>("SELECT count(*)::int AS n FROM messages WHERE party_id=$1 AND status='sent' AND kind IN ('invite','reminder','update') AND to_addr IS NOT NULL AND lower(to_addr) IN (lower($2), lower($3))", [id, party.email ?? "", party.phone ?? ""]);
+    if (oldSent?.n) return { ok: true, resend: true, message: "Saved. Their email or phone changed, so nothing more will go to the old one and the invitation can be sent again to the new one (no need to tick \"send again\"). Messages already sent to the old address cannot be taken back. If it was someone else's address, create a new password so they cannot reply for this guest." };
+  }
   return { ok: true, message: "Saved." };
 }
 

@@ -148,9 +148,13 @@ export async function enqueue(partyIds: string[], channels: Channel[], kind: Msg
       if (ch === "sms" && !hasFeature("sms")) { skip("Texts are not part of this package"); continue; }
       if (ch === "sms" && !p.phone) { skip("No mobile number"); continue; }
       if (ch === "sms" && !p.sms_ok) { skip("Has not agreed to texts"); continue; }
+      // Only what went to the guest's CURRENT address or number counts as already sent. If their email or phone was
+      // corrected, what went to the old one does not, so the invitation can be sent again without the "send again" box.
+      const now = ch === "email" ? p.email : p.phone;
       const prior = await one<{ waiting: number; done: number }>(
-        `SELECT count(*) FILTER (WHERE status IN ('queued','sending'))::int AS waiting, count(*) FILTER (WHERE status='sent' AND coalesce(created_by,'') <> 'automatic')::int AS done
-           FROM messages WHERE party_id=$1 AND channel=$2 AND kind=$3 AND ($4::uuid IS NULL OR update_id=$4::uuid)`, [id, ch, kind, updateId]);
+        `SELECT count(*) FILTER (WHERE status IN ('queued','sending'))::int AS waiting,
+                count(*) FILTER (WHERE status='sent' AND coalesce(created_by,'') <> 'automatic' AND (to_addr IS NULL OR lower(to_addr) = lower($5)))::int AS done
+           FROM messages WHERE party_id=$1 AND channel=$2 AND kind=$3 AND ($4::uuid IS NULL OR update_id=$4::uuid)`, [id, ch, kind, updateId, now]);
       if (prior?.waiting && kind !== "update") { skip("Already waiting in the queue"); continue; }
       if (kind === "update" && (prior?.waiting || prior?.done)) { skip("Already has this update"); continue; }
       if (kind === "invite" && prior?.done && !resend) { skip("Already invited"); continue; }

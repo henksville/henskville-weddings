@@ -45,6 +45,7 @@ export async function scheduleReminders(opts: { anyHour?: boolean } = {}) {
   const rows = await q<{ id: string; email: string | null; phone: string | null; sms_ok: boolean; auto_reminders: number; rsvp_due: string; rsvp_window: number; recent: boolean }>(
     `SELECT p.id, p.email, p.phone, p.sms_ok, p.auto_reminders, p.rsvp_due, p.rsvp_window,
             EXISTS (SELECT 1 FROM messages m WHERE m.party_id=p.id AND m.kind IN ('reminder','invite') AND m.status IN ('queued','sending','sent')
+                    AND (m.status <> 'sent' OR m.to_addr IS NULL OR lower(m.to_addr) IN (lower(coalesce(p.email, '')), lower(coalesce(p.phone, ''))))
                     AND m.created_at > now() - interval '2 days') AS recent
        FROM parties p
       WHERE p.status='pending' AND p.rsvp_due IS NOT NULL AND p.rsvp_due >= $1 AND p.auto_reminders < 7`, [today]);
