@@ -70,6 +70,9 @@ export async function eraseGuestData(me: Pick<Admin, "id" | "email"> | null) {
   return before;
 }
 
+/** Where the erase rule stands right now (a helper so pages do not read the clock while rendering). */
+export const phaseNow = (accessEndsMs: number, st: RetentionState) => retentionPhase(Date.now(), accessEndsMs, st);
+
 /** Run by the scheduler. Emails the owners 30 days ahead, then erases on the date. Does nothing unless switched on. */
 export async function retentionStep() {
   if (demoMode()) return "off"; // demos never erase or email

@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/auth";
 import { accessEndsAt } from "@/lib/guests";
-import { dataCounts, getRetention } from "@/lib/retention";
-import { dateText, ERASE_KEEPS, ERASE_REMOVES, eraseDueMs, retentionPhase } from "@/lib/retention-core";
+import { dataCounts, getRetention, phaseNow } from "@/lib/retention";
+import { dateText, ERASE_KEEPS, ERASE_REMOVES, eraseDueMs } from "@/lib/retention-core";
 import { AdminNav } from "../nav";
 import { EraseForm, RetentionForm } from "./forms";
 
@@ -29,7 +29,7 @@ async function Body() {
   const [st, held, endsAt] = await Promise.all([getRetention(), dataCounts(), accessEndsAt()]);
   const ends = endsAt.getTime();
   const due = eraseDueMs(ends, st.days);
-  const phase = retentionPhase(Date.now(), ends, st);
+  const phase = phaseNow(ends, st);
   const status = {
     off: "Automatic erase is off. Nothing is erased unless you do it.",
     done: "Guest data has been erased.",
