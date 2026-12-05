@@ -1,6 +1,7 @@
 import { processQueue } from "@/lib/queue";
 import { scheduleReminders } from "@/lib/reminders";
 import { scheduleFinalPasses } from "@/lib/passes";
+import { retentionStep } from "@/lib/retention";
 import { safeEqual } from "@/lib/secure";
 
 // Called by Vercel Cron every 5 minutes (see vercel.json). Vercel sends "Authorization: Bearer <CRON_SECRET>".
@@ -11,5 +12,6 @@ export async function GET(req: Request) {
   const reminders = await scheduleReminders();
   const passes = await scheduleFinalPasses();
   const sent = await processQueue();
-  return Response.json({ ok: true, reminders, passes, sent });
+  const retention = await retentionStep(); // guest data erase, only when the owner switched it on
+  return Response.json({ ok: true, reminders, passes, sent, retention });
 }
