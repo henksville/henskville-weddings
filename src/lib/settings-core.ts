@@ -19,6 +19,7 @@ export const FONT_PAIRS = {
   garden: { label: "Garden (Cormorant · EB Garamond · Parisienne)", display: "--f-cormorant", serif: "--f-ebgaramond", script: "--f-parisienne" },
   modern: { label: "Modern (Cinzel · Raleway · Allura)", display: "--f-cinzel", serif: "--f-raleway", script: "--f-allura" },
   coastal: { label: "Coastal (Cormorant · Raleway · Parisienne)", display: "--f-cormorant", serif: "--f-raleway", script: "--f-parisienne" },
+  heritage: { label: "Heritage (Playfair · Lora · Pinyon)", display: "--f-playfair", serif: "--f-lora", script: "--f-pinyon" },
 } as const;
 export type FontPair = keyof typeof FONT_PAIRS;
 
@@ -38,6 +39,11 @@ export const THEME_PRESETS: Record<string, { label: string; colors: Colors; font
     colors: { bg: "#f6f3ec", surface: "#e4e1d8", accent: "#b8954a", primary: "#1f2c4c", highlight: "#1f2c4c", ink: "#1d1f24", muted: "#5d6170", line: "#d5cfbf" },
     fonts: "modern",
   },
+  jewelGold: {
+    label: "Jewel & Gold",
+    colors: { bg: "#fbf5e6", surface: "#f1e3bf", accent: "#c08a1f", primary: "#1f5c46", highlight: "#8c2a1e", ink: "#2a1a14", muted: "#6f5a4c", line: "#e4d3a8" },
+    fonts: "heritage",
+  },
   seaGlass: {
     label: "Sea Glass & Coral",
     colors: { bg: "#f4f9fa", surface: "#dcecef", accent: "#7fb3c1", primary: "#2a6f82", highlight: "#b0533a", ink: "#1f3a45", muted: "#5b7480", line: "#cfe3e8" },
@@ -54,11 +60,14 @@ export const THEME_PRESETS: Record<string, { label: string; colors: Colors; font
 export type ThemeImages = {
   gate: string; home: string; story: string; storyPhoto: string; celebration: string; circle: string;
   attire: string; stay: string; love: string; share: string; card: string;
+  /** A repeating motif tile for the Heritage design bands and dividers. */
+  pattern: string;
 };
 export const IMAGE_LABELS: Record<keyof ThemeImages, string> = {
   gate: "Password page background", home: "Home page photo", story: "Our story banner", storyPhoto: "Proposal photo",
   celebration: "Celebration banner", circle: "Bridal party photo", attire: "Attire banner", stay: "Your stay banner",
   love: "With love banner", share: "Share memories banner", card: "Printed card portrait (tall)",
+  pattern: "Pattern tile (Heritage design: a small repeating motif, wide and short)",
 };
 
 /** The guest website's menu, in order. `fixed` pages are always shown (guests need them). */
@@ -99,7 +108,7 @@ export type Settings = {
   nav: { labels: Partial<Record<GuestPath, string>>; hidden: GuestPath[] };
 };
 
-const NO_IMAGES: ThemeImages = { gate: "", home: "", story: "", storyPhoto: "", celebration: "", circle: "", attire: "", stay: "", love: "", share: "", card: "" };
+const NO_IMAGES: ThemeImages = { gate: "", home: "", story: "", storyPhoto: "", celebration: "", circle: "", attire: "", stay: "", love: "", share: "", card: "", pattern: "" };
 
 /** The demo couple. Every new client starts from here and changes it on the Settings page. */
 export const DEFAULT_SETTINGS: Settings = {
@@ -206,7 +215,7 @@ export function themeVars(t: Settings["theme"]): Record<string, string> {
     "--c-highlight": t.colors.highlight, "--c-ink": t.colors.ink, "--c-muted": t.colors.muted, "--c-line": t.colors.line,
     "--font-display": `var(${f.display})`, "--font-serif": `var(${f.serif})`, "--font-script": `var(${f.script})`,
     // The design direction's shapes and ornaments. Classic writes none, so it stays exactly as it was.
-    ...directionVars(t.direction),
+    ...directionVars(t.direction, t.images?.pattern ?? ""),
   };
 }
 

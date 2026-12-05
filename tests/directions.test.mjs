@@ -57,3 +57,22 @@ test("every direction's suggested palette and fonts exist and are readable", () 
     assert.ok(contrast(c.highlight, "#ffffff") >= 4.5, `${p}: highlight text on white cards`);
   }
 });
+
+test("Heritage writes its pattern band, and a couple's own tile replaces the built-in pattern", () => {
+  const v = themeVars({ ...DEFAULT_SETTINGS.theme, direction: "heritage" });
+  assert.equal(v["--d-band-display"], "block");
+  assert.equal(v["--d-h-case"], "uppercase");
+  assert.match(v["--d-pattern"], /^repeating-linear-gradient/);
+  const own = themeVars({ ...DEFAULT_SETTINGS.theme, direction: "heritage", images: { ...DEFAULT_SETTINGS.theme.images, pattern: "/files/content/tile.png" } });
+  assert.match(own["--d-pattern"], /^url\("\/files\/content\/tile\.png"\)/);
+  assert.match(own["--d-pattern-lg"], /^url\("\/files\/content\/tile\.png"\)/);
+  // The tile never leaks into other directions.
+  const other = themeVars({ ...DEFAULT_SETTINGS.theme, direction: "coastal", images: { ...DEFAULT_SETTINGS.theme.images, pattern: "/files/content/tile.png" } });
+  assert.equal(other["--d-pattern"], undefined);
+});
+
+test("every direction chooses a known opening", () => {
+  for (const id of DIRECTION_IDS) assert.ok(["envelope", "band"].includes(DIRECTIONS[id].opening), id);
+  assert.equal(DIRECTIONS.classic.opening, "envelope");
+  assert.equal(DIRECTIONS.heritage.opening, "band");
+});

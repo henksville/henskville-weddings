@@ -18,6 +18,8 @@ export type Direction = {
   about: string;
   /** The ready-made palette that suits it (the studio can still choose any colours). */
   preset?: string;
+  /** How the guest enters the site after the password page. */
+  opening: "envelope" | "band";
   /** CSS variables this direction sets. Anything it leaves out keeps the Classic default. */
   vars: Record<string, string>;
 };
@@ -26,12 +28,14 @@ export const DIRECTIONS = {
   classic: {
     label: "Classic Envelope",
     about: "Formal and traditional: centered layout, square corners, a small diamond divider and the wax-seal envelope.",
+    opening: "envelope",
     vars: {},
   },
   coastal: {
     label: "Coastal Destination",
     about: "Airy and light, for beach and destination weddings: soft rounded corners, a wave divider and gentle shadows.",
     preset: "seaGlass",
+    opening: "envelope",
     vars: {
       "--d-radius": "10px",
       "--d-btn-radius": "999px",
@@ -49,6 +53,27 @@ export const DIRECTIONS = {
       "--c-dark": "color-mix(in srgb, var(--c-primary) 78%, black)",
     },
   },
+  heritage: {
+    label: "Heritage Pattern",
+    about: "For cultural and multi-day weddings: a woven-style pattern band across the top and in the dividers, deep jewel colours, strong capitals. A tile of the couple's own motif can replace the pattern.",
+    preset: "jewelGold",
+    opening: "band",
+    vars: {
+      "--d-h-case": "uppercase",
+      "--d-h-track": ".06em",
+      "--d-h-scale": ".84",
+      "--d-track": ".7",
+      "--d-card-top": "2px solid var(--c-highlight)",
+      "--d-band-display": "block",
+      "--d-band-h": "14px",
+      "--d-band-bg": "var(--d-pattern)",
+      "--d-line-h": "10px",
+      "--d-line-bg": "var(--d-pattern)",
+      "--d-mark-size": "10px",
+      "--d-pattern": "repeating-linear-gradient(135deg, var(--c-highlight) 0 6px, var(--c-accent) 6px 12px, var(--c-primary) 12px 18px)",
+      "--d-pattern-lg": "repeating-linear-gradient(135deg, var(--c-highlight) 0 22px, var(--c-accent) 22px 44px, var(--c-primary) 44px 66px)",
+    },
+  },
 } as const satisfies Record<string, Direction>;
 
 export type DirectionId = keyof typeof DIRECTIONS;
@@ -58,5 +83,15 @@ export const DEFAULT_DIRECTION: DirectionId = "classic";
 export const cleanDirection = (v: unknown, fallback: DirectionId = DEFAULT_DIRECTION): DirectionId =>
   typeof v === "string" && (DIRECTION_IDS as string[]).includes(v) ? (v as DirectionId) : fallback;
 
-/** The CSS variables to write for a direction. Classic writes none, so it looks exactly as it always has. */
-export const directionVars = (id: DirectionId | undefined): Record<string, string> => ({ ...(DIRECTIONS[cleanDirection(id)].vars as Record<string, string>) });
+/**
+ * The CSS variables to write for a direction. Classic writes none, so it looks exactly as it always has.
+ * `pattern` is the URL of the couple's own motif tile (Heritage only): it replaces the built-in pattern.
+ */
+export function directionVars(id: DirectionId | undefined, pattern = ""): Record<string, string> {
+  const vars = { ...(DIRECTIONS[cleanDirection(id)].vars as Record<string, string>) };
+  if (pattern && "--d-pattern" in vars) {
+    vars["--d-pattern"] = `url("${pattern}") repeat-x left center / auto 100%`;
+    vars["--d-pattern-lg"] = `url("${pattern}") repeat left center / auto 100%`;
+  }
+  return vars;
+}

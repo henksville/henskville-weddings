@@ -28,6 +28,14 @@
   --d-mark-size: 8px;
   --d-mark-radius: 0;
   --d-mark-rotate: 45deg;
+  --d-h-case: none;
+  --d-h-scale: 1;
+  --d-line-bg: var(--c-accent);
+  --d-band-display: none;
+  --d-band-h: 0;
+  --d-band-bg: none;
+  --d-pattern: none;
+  --d-pattern-lg: none;
 }
 
 * { box-sizing: border-box; }
@@ -43,12 +51,12 @@ body {
   flex-direction: column;
 }
 main { flex: 1; }
-h1, h2, h3 { font-family: var(--font-display), Didot, Georgia, serif; font-weight: 400; line-height: 1.2; letter-spacing: var(--d-h-track); }
+h1, h2, h3 { font-family: var(--font-display), Didot, Georgia, serif; font-weight: 400; line-height: 1.2; letter-spacing: var(--d-h-track); text-transform: var(--d-h-case); }
 a { color: var(--c-highlight); }
 
 .eyebrow { letter-spacing: calc(.32em * var(--d-track)); text-transform: uppercase; font-size: .78rem; color: var(--c-highlight); margin: 0 0 .8rem; }
 .rule { display: flex; align-items: center; gap: 1rem; margin: 1.6rem auto; max-width: 18rem; }
-.rule::before, .rule::after { content: ""; height: var(--d-line-h); background: var(--c-accent); flex: 1; -webkit-mask: var(--d-line-mask); mask: var(--d-line-mask); }
+.rule::before, .rule::after { content: ""; height: var(--d-line-h); background: var(--d-line-bg); flex: 1; -webkit-mask: var(--d-line-mask); mask: var(--d-line-mask); }
 .rule i { width: var(--d-mark-size); height: var(--d-mark-size); background: var(--c-highlight); transform: rotate(var(--d-mark-rotate)); border-radius: var(--d-mark-radius); }
 
 .soon { min-height: 82vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 3rem 1.5rem; }

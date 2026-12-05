@@ -4,3 +4,26 @@
 .g-gate input, .g-field input, .g-field textarea, .g-field select, .g-drop, .g-amounts button, .g-choice button { border-radius: var(--d-radius); }
 .g-btn { border-radius: var(--d-btn-radius); }
 .g-pic { border-radius: var(--d-pic-radius); }
+
+/* Heritage: pattern band across the top of every guest page, and scaled-down capital headings. */
+body::before { content: ""; display: var(--d-band-display); flex: none; height: var(--d-band-h); background: var(--d-band-bg); }
+.g-hero h1 { font-size: calc(var(--d-h-scale) * clamp(2.5rem, 8vw, 4.4rem)); }
+.g-hero-text h1 { font-size: calc(var(--d-h-scale) * clamp(2.6rem, 6vw, 4.4rem)); }
+.g-banner-in h1 { font-size: calc(var(--d-h-scale) * clamp(2.3rem, 7vw, 4rem)); }
+.g-portrait-in h1 { font-size: calc(var(--d-h-scale) * clamp(2.4rem, 6vw, 4rem)); }
+.soon h1 { font-size: calc(var(--d-h-scale) * clamp(2.6rem, 8vw, 4.6rem)); }
+.g-card h1 { font-size: calc(var(--d-h-scale) * clamp(1.8rem, 6vw, 2.3rem)); }
+
+/* Heritage opening: the pattern cover sweeps off the invitation card. */
+.hb-wrap { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: var(--c-dark); padding: 1rem; }
+.hb-stage { text-align: center; width: min(360px, 92vw); }
+.hb-frame { position: relative; overflow: hidden; border-top: 2px solid var(--c-highlight); background: var(--c-card, var(--c-bg)); color: var(--c-ink); min-height: 250px; display: flex; align-items: center; justify-content: center; }
+.hb-card { padding: 2.2rem 1.2rem; width: 100%; }
+.hb-card .env-names { font-family: var(--font-script), cursive; font-size: 2.4rem; line-height: 1.1; white-space: nowrap; overflow: hidden; }
+.hb-card p { margin: .3rem 0; }
+.hb-cover { position: absolute; inset: 0; border: 0; padding: 0; cursor: pointer; background: var(--d-pattern-lg, var(--c-primary)); transition: transform 1.4s cubic-bezier(.6, 0, .2, 1); display: flex; align-items: flex-end; justify-content: center; }
+.hb-cover span { margin-bottom: 1rem; padding: .35rem .9rem; background: var(--c-bg); color: var(--c-ink); font-size: .75rem; letter-spacing: .25em; text-transform: uppercase; }
+.hb-wrap.open .hb-cover { transform: translateX(105%); pointer-events: none; }
+.hb-actions { margin-top: 1.4rem; display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; opacity: 0; pointer-events: none; transition: opacity .8s 1.2s; }
+.hb-wrap.open .hb-actions { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .hb-cover, .hb-actions { transition: none; } }
