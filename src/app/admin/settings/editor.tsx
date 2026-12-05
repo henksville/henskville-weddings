@@ -5,6 +5,7 @@ import {
   COLOR_LABELS, FONT_PAIRS, GUEST_PAGES, IMAGE_LABELS, THEME_PRESETS, cleanMealDays, photoBg, themeVars,
   type Colors, type FontPair, type Settings, type ThemeImages,
 } from "@/lib/settings-core";
+import { DIRECTIONS, DIRECTION_IDS, type Direction, type DirectionId } from "@/lib/directions";
 import { MENU_PRESETS, courseRule, type Course } from "@/lib/menu";
 import { shrink } from "../content/editor";
 import { uploadContentImage } from "../content/actions";
@@ -199,6 +200,14 @@ function ThemeTab({ s, up, canTheme, setMsg, setBusy }: P & { canTheme: boolean;
         <div className="t-preview-date">{s.when} &middot; {s.where}</div>
         <span className="t-preview-btn">Open my invitation</span>
       </div>
+      <h3>Design direction</h3>
+      <select value={t.direction} onChange={(e) => up((d) => { d.theme.direction = e.target.value as DirectionId; })}>
+        {DIRECTION_IDS.map((k) => <option key={k} value={k}>{DIRECTIONS[k].label}</option>)}
+      </select>
+      <p className="a-note">{DIRECTIONS[t.direction].about}</p>
+      {(() => { const dir: Direction = DIRECTIONS[t.direction]; const p = dir.preset ? THEME_PRESETS[dir.preset] : null; return p && dir.preset ? (
+        <div className="a-row-actions"><button className="a-btn ghost" onClick={() => up((d) => { d.theme.preset = dir.preset!; d.theme.colors = { ...p.colors }; d.theme.fonts = p.fonts; })}>Use this direction&rsquo;s suggested colours and fonts</button></div>
+      ) : null; })()}
       <h3>Theme</h3>
       <div className="a-row-actions">
         {Object.entries(THEME_PRESETS).map(([k, p]) => (

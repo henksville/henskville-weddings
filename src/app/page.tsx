@@ -6,6 +6,7 @@ import { getContent } from "@/lib/content";
 import { getSettings } from "@/lib/settings";
 import { GateForm } from "./(guest)/gate-form";
 import "./(guest)/guest.css";
+import "./(guest)/directions.css";
 
 export default function Home() {
   return (

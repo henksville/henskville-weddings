@@ -14,6 +14,20 @@
   --font-display: var(--f-bodoni);
   --font-serif: var(--f-cormorant);
   --font-script: var(--f-pinyon);
+  /* Design direction (Settings > Look & feel). These defaults are the Classic look; other directions override them
+     (see lib/directions.ts) and the rules in (guest)/directions.css read them. */
+  --d-radius: 0;
+  --d-btn-radius: 0;
+  --d-pic-radius: 0;
+  --d-card-top: 3px solid var(--c-highlight);
+  --d-shadow: none;
+  --d-track: 1;
+  --d-h-track: normal;
+  --d-line-h: 1px;
+  --d-line-mask: none;
+  --d-mark-size: 8px;
+  --d-mark-radius: 0;
+  --d-mark-rotate: 45deg;
 }
 
 * { box-sizing: border-box; }
@@ -29,13 +43,13 @@ body {
   flex-direction: column;
 }
 main { flex: 1; }
-h1, h2, h3 { font-family: var(--font-display), Didot, Georgia, serif; font-weight: 400; line-height: 1.2; }
+h1, h2, h3 { font-family: var(--font-display), Didot, Georgia, serif; font-weight: 400; line-height: 1.2; letter-spacing: var(--d-h-track); }
 a { color: var(--c-highlight); }
 
-.eyebrow { letter-spacing: .32em; text-transform: uppercase; font-size: .78rem; color: var(--c-highlight); margin: 0 0 .8rem; }
+.eyebrow { letter-spacing: calc(.32em * var(--d-track)); text-transform: uppercase; font-size: .78rem; color: var(--c-highlight); margin: 0 0 .8rem; }
 .rule { display: flex; align-items: center; gap: 1rem; margin: 1.6rem auto; max-width: 18rem; }
-.rule::before, .rule::after { content: ""; height: 1px; background: var(--c-accent); flex: 1; }
-.rule i { width: 8px; height: 8px; background: var(--c-highlight); transform: rotate(45deg); }
+.rule::before, .rule::after { content: ""; height: var(--d-line-h); background: var(--c-accent); flex: 1; -webkit-mask: var(--d-line-mask); mask: var(--d-line-mask); }
+.rule i { width: var(--d-mark-size); height: var(--d-mark-size); background: var(--c-highlight); transform: rotate(var(--d-mark-rotate)); border-radius: var(--d-mark-radius); }
 
 .soon { min-height: 82vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 3rem 1.5rem; }
 .soon .mono { font-family: var(--font-display), serif; letter-spacing: .3em; color: var(--c-accent); font-size: 1.1rem; }

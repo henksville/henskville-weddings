@@ -1,0 +1,59 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { DIRECTIONS, DIRECTION_IDS, DEFAULT_DIRECTION, cleanDirection, directionVars } from "../src/lib/directions.ts";
+import { DEFAULT_SETTINGS, FONT_PAIRS, THEME_PRESETS, cleanSettings, themeVars, withDefaults } from "../src/lib/settings-core.ts";
+
+const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+test("Classic is the default and changes nothing", () => {
+  assert.equal(DEFAULT_DIRECTION, "classic");
+  assert.deepEqual(directionVars("classic"), {});
+  assert.equal(DEFAULT_SETTINGS.theme.direction, "classic");
+  assert.equal(Object.keys(themeVars(DEFAULT_SETTINGS.theme)).filter((k) => k.startsWith("--d-")).length, 0);
+});
+
+test("an unknown or missing direction becomes Classic", () => {
+  assert.equal(cleanDirection("nope"), "classic");
+  assert.equal(cleanDirection(undefined), "classic");
+  assert.equal(cleanDirection(42), "classic");
+  assert.equal(cleanDirection("coastal"), "coastal");
+  assert.equal(cleanDirection("nope", "coastal"), "coastal");
+});
+
+test("settings saved before directions existed load as Classic, and a saved direction is kept", () => {
+  const old = withDefaults({ theme: { preset: "sageBlush", colors: DEFAULT_SETTINGS.theme.colors, fonts: "garden", images: DEFAULT_SETTINGS.theme.images } });
+  assert.equal(old.theme.direction, "classic");
+  assert.equal(withDefaults({ theme: { ...DEFAULT_SETTINGS.theme, direction: "coastal" } }).theme.direction, "coastal");
+  assert.equal(withDefaults({ theme: { ...DEFAULT_SETTINGS.theme, direction: "garbage" } }).theme.direction, "classic");
+});
+
+test("only the look-and-feel owner can change the direction", () => {
+  const raw = { ...DEFAULT_SETTINGS, theme: { ...DEFAULT_SETTINGS.theme, direction: "coastal" } };
+  assert.equal(cleanSettings(raw, DEFAULT_SETTINGS, true).settings.theme.direction, "coastal");
+  assert.equal(cleanSettings(raw, DEFAULT_SETTINGS, false).settings.theme.direction, "classic");
+  const bad = { ...DEFAULT_SETTINGS, theme: { ...DEFAULT_SETTINGS.theme, direction: "x" } };
+  assert.equal(cleanSettings(bad, DEFAULT_SETTINGS, true).settings.theme.direction, "classic");
+});
+
+test("a direction writes only its own variables, and Coastal writes the ones the pages read", () => {
+  for (const id of DIRECTION_IDS) for (const k of Object.keys(DIRECTIONS[id].vars)) assert.match(k, /^--(d-|c-dark$)/, `${id}: ${k}`);
+  const v = themeVars({ ...DEFAULT_SETTINGS.theme, direction: "coastal" });
+  assert.equal(v["--d-btn-radius"], "999px");
+  assert.match(v["--d-line-mask"], /^url\("data:image\/svg\+xml,/);
+});
+
+test("every direction's suggested palette and fonts exist and are readable", () => {
+  for (const id of DIRECTION_IDS) {
+    const p = DIRECTIONS[id].preset;
+    if (!p) continue;
+    assert.ok(THEME_PRESETS[p], `${id} preset ${p}`);
+    const c = THEME_PRESETS[p].colors;
+    assert.ok(THEME_PRESETS[p].fonts in FONT_PAIRS);
+    assert.ok(contrast(c.ink, c.bg) >= 4.5, `${p}: text on background`);
+    assert.ok(contrast(c.muted, c.bg) >= 4.5, `${p}: soft text on background`);
+    assert.ok(contrast(c.bg, c.primary) >= 4.5, `${p}: button text`);
+    assert.ok(contrast(c.highlight, c.bg) >= 4.5, `${p}: highlight text on background`);
+    assert.ok(contrast(c.highlight, "#ffffff") >= 4.5, `${p}: highlight text on white cards`);
+  }
+});

@@ -1,0 +1,6 @@
+/* Design direction hooks for the guest pages. Each rule only adds a shape or shadow that reads a --d-* variable, and
+   the defaults (globals.css) are the Classic look, so Classic is unchanged. See lib/directions.ts. */
+.g-card, .g-group, .g-sum, .g-box, .g-event, .g-shared figure { border-radius: var(--d-radius); box-shadow: var(--d-shadow); }
+.g-gate input, .g-field input, .g-field textarea, .g-field select, .g-drop, .g-amounts button, .g-choice button { border-radius: var(--d-radius); }
+.g-btn { border-radius: var(--d-btn-radius); }
+.g-pic { border-radius: var(--d-pic-radius); }

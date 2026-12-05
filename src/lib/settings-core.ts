@@ -2,6 +2,7 @@
 // copy is read by settings.ts. Each client deployment has its own database, so this is one couple's data.
 import { MENU_PRESETS, cleanMenu, type MenuConfig } from "./menu.ts";
 import type { Brand } from "./templates.ts";
+import { DEFAULT_DIRECTION, cleanDirection, directionVars, type DirectionId } from "./directions.ts";
 
 export type Colors = {
   bg: string; surface: string; accent: string; primary: string; highlight: string; ink: string; muted: string; line: string;
@@ -17,6 +18,7 @@ export const FONT_PAIRS = {
   romantic: { label: "Romantic (Playfair · Lora · Great Vibes)", display: "--f-playfair", serif: "--f-lora", script: "--f-greatvibes" },
   garden: { label: "Garden (Cormorant · EB Garamond · Parisienne)", display: "--f-cormorant", serif: "--f-ebgaramond", script: "--f-parisienne" },
   modern: { label: "Modern (Cinzel · Raleway · Allura)", display: "--f-cinzel", serif: "--f-raleway", script: "--f-allura" },
+  coastal: { label: "Coastal (Cormorant · Raleway · Parisienne)", display: "--f-cormorant", serif: "--f-raleway", script: "--f-parisienne" },
 } as const;
 export type FontPair = keyof typeof FONT_PAIRS;
 
@@ -35,6 +37,11 @@ export const THEME_PRESETS: Record<string, { label: string; colors: Colors; font
     label: "Midnight & Gold",
     colors: { bg: "#f6f3ec", surface: "#e4e1d8", accent: "#b8954a", primary: "#1f2c4c", highlight: "#1f2c4c", ink: "#1d1f24", muted: "#5d6170", line: "#d5cfbf" },
     fonts: "modern",
+  },
+  seaGlass: {
+    label: "Sea Glass & Coral",
+    colors: { bg: "#f4f9fa", surface: "#dcecef", accent: "#7fb3c1", primary: "#2a6f82", highlight: "#b0533a", ink: "#1f3a45", muted: "#5b7480", line: "#cfe3e8" },
+    fonts: "coastal",
   },
   terracotta: {
     label: "Terracotta & Cream",
@@ -86,7 +93,7 @@ export type Settings = {
   menu: MenuConfig;
   /** Attending guests may change their meal choices once, until this many days before the wedding (0 = never). Signature. */
   mealChange: { days: MealChangeDays };
-  theme: { preset: string; colors: Colors; fonts: FontPair; images: ThemeImages };
+  theme: { preset: string; colors: Colors; fonts: FontPair; images: ThemeImages; direction: DirectionId };
   media: { saveTheDate: string; engagement: string };
   /** The couple's own names for menu items (blank = the standard name), and optional pages left out. */
   nav: { labels: Partial<Record<GuestPath, string>>; hidden: GuestPath[] };
@@ -110,7 +117,7 @@ export const DEFAULT_SETTINGS: Settings = {
   restricted: { enabled: true, name: "Church ceremony", limit: 150 },
   menu: MENU_PRESETS.plated3.menu,
   mealChange: { days: 120 },
-  theme: { preset: "ivoryMerlot", ...THEME_PRESETS.ivoryMerlot, images: NO_IMAGES },
+  theme: { preset: "ivoryMerlot", ...THEME_PRESETS.ivoryMerlot, images: NO_IMAGES, direction: DEFAULT_DIRECTION },
   media: { saveTheDate: "", engagement: "" },
   nav: { labels: {}, hidden: [] },
 };
@@ -134,7 +141,7 @@ export function withDefaults(saved: Partial<Settings> | null | undefined): Setti
     restricted: { ...d.restricted, ...s.restricted },
     menu: s.menu ?? d.menu,
     mealChange: { days: cleanMealDays(s.mealChange?.days ?? d.mealChange.days) },
-    theme: { ...d.theme, ...s.theme, colors: { ...d.theme.colors, ...s.theme?.colors }, images: { ...d.theme.images, ...s.theme?.images } },
+    theme: { ...d.theme, ...s.theme, colors: { ...d.theme.colors, ...s.theme?.colors }, images: { ...d.theme.images, ...s.theme?.images }, direction: cleanDirection(s.theme?.direction) },
     media: { ...d.media, ...s.media },
     nav: { labels: { ...s.nav?.labels }, hidden: s.nav?.hidden ?? [] },
   };
@@ -168,6 +175,7 @@ export function cleanSettings(raw: unknown, prev: Settings, canTheme: boolean): 
   const m = cleanMenu(r.menu);
   if (m.error) return { error: m.error };
   const fonts = (Object.keys(FONT_PAIRS) as FontPair[]).includes(th.fonts as FontPair) ? (th.fonts as FontPair) : prev.theme.fonts;
+  const direction = cleanDirection(th.direction, prev.theme.direction);
   const colors = Object.fromEntries((Object.keys(prev.theme.colors) as (keyof Colors)[]).map((k) => [k, hex(o(th.colors)[k], prev.theme.colors[k])])) as Colors;
   const images = Object.fromEntries((Object.keys(NO_IMAGES) as (keyof ThemeImages)[]).map((k) => [k, cleanImage(o(th.images)[k])])) as ThemeImages;
   const settings: Settings = {
@@ -183,7 +191,7 @@ export function cleanSettings(raw: unknown, prev: Settings, canTheme: boolean): 
     restricted: { enabled: rs.enabled === true, name: str(rs.name, 60) || "Ceremony", limit: Math.max(0, Math.min(5000, Math.floor(Number(rs.limit) || 0))) },
     menu: m.menu!,
     mealChange: { days: cleanMealDays(o(r.mealChange).days ?? prev.mealChange.days) },
-    theme: canTheme ? { preset: str(th.preset, 30), colors, fonts, images } : prev.theme,
+    theme: canTheme ? { preset: str(th.preset, 30), colors, fonts, images, direction } : prev.theme,
     media: canTheme ? { saveTheDate: media(md.saveTheDate), engagement: media(md.engagement) } : prev.media,
     nav: { labels, hidden },
   };
@@ -197,6 +205,8 @@ export function themeVars(t: Settings["theme"]): Record<string, string> {
     "--c-bg": t.colors.bg, "--c-surface": t.colors.surface, "--c-accent": t.colors.accent, "--c-primary": t.colors.primary,
     "--c-highlight": t.colors.highlight, "--c-ink": t.colors.ink, "--c-muted": t.colors.muted, "--c-line": t.colors.line,
     "--font-display": `var(${f.display})`, "--font-serif": `var(${f.serif})`, "--font-script": `var(${f.script})`,
+    // The design direction's shapes and ornaments. Classic writes none, so it stays exactly as it was.
+    ...directionVars(t.direction),
   };
 }
 
