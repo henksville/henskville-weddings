@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: "envelope" | "band" | "split" | "rise" }) {
+export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: "envelope" | "band" | "split" | "rise" | "arch" }) {
   const [open, setOpen] = useState(false);
   const [video, setVideo] = useState(false);
   const vid = useRef<HTMLVideoElement>(null);
@@ -86,9 +86,9 @@ export function Envelope({ names, monogram, when, where, video: src, opening = "
     );
   }
 
-  if (opening === "band") {
+  if (opening === "band" || opening === "arch") {
     return (
-      <div className={`hb-wrap${open ? " open" : ""}`}>
+      <div className={`hb-wrap${opening === "arch" ? " ba" : ""}${open ? " open" : ""}`}>
         <div className="hb-stage">
           <div className="hb-frame">
             <div className="hb-card">

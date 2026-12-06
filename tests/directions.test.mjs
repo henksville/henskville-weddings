@@ -72,7 +72,7 @@ test("Heritage writes its pattern band, and a couple's own tile replaces the bui
 });
 
 test("every direction chooses a known opening", () => {
-  for (const id of DIRECTION_IDS) assert.ok(["envelope", "band", "split", "rise"].includes(DIRECTIONS[id].opening), id);
+  for (const id of DIRECTION_IDS) assert.ok(["envelope", "band", "split", "rise", "arch"].includes(DIRECTIONS[id].opening), id);
   assert.equal(DIRECTIONS.classic.opening, "envelope");
   assert.equal(DIRECTIONS.heritage.opening, "band");
 });
@@ -91,4 +91,12 @@ test("Romantic sets script headings and a flower mark, and Classic keeps the dis
   assert.match(v["--d-mark-shadow"], /--c-accent/);
   assert.equal(DIRECTIONS.romantic.opening, "rise");
   assert.equal(directionVars("classic")["--d-h-font"], undefined);
+});
+
+test("Boho arches the frames, adds a paper grain and uses wavy dividers; Classic has no grain", () => {
+  const v = themeVars({ ...DEFAULT_SETTINGS.theme, direction: "boho" });
+  assert.match(v["--d-grain"], /^url\("data:image\/svg\+xml,/);
+  assert.match(v["--d-line-mask"], /^url\(/);
+  assert.equal(DIRECTIONS.boho.opening, "arch");
+  assert.equal(directionVars("classic")["--d-grain"], undefined);
 });

@@ -19,6 +19,7 @@ export const FONT_PAIRS = {
   garden: { label: "Garden (Cormorant · EB Garamond · Parisienne)", display: "--f-cormorant", serif: "--f-ebgaramond", script: "--f-parisienne" },
   modern: { label: "Modern (Cinzel · Raleway · Allura)", display: "--f-cinzel", serif: "--f-raleway", script: "--f-allura" },
   coastal: { label: "Coastal (Cormorant · Raleway · Parisienne)", display: "--f-cormorant", serif: "--f-raleway", script: "--f-parisienne" },
+  boho: { label: "Boho (Playfair · DM Sans · Allura)", display: "--f-playfair", serif: "--f-dmsans", script: "--f-allura" },
   heritage: { label: "Heritage (Playfair · Lora · Pinyon)", display: "--f-playfair", serif: "--f-lora", script: "--f-pinyon" },
 } as const;
 export type FontPair = keyof typeof FONT_PAIRS;
@@ -53,6 +54,11 @@ export const THEME_PRESETS: Record<string, { label: string; colors: Colors; font
     label: "Rose & Blush",
     colors: { bg: "#fbf3f1", surface: "#f3dfdc", accent: "#c98d93", primary: "#9a4f5d", highlight: "#9a4f5d", ink: "#3a2b2d", muted: "#7a6468", line: "#ecd3d1" },
     fonts: "romantic",
+  },
+  desertClay: {
+    label: "Desert Clay",
+    colors: { bg: "#f6ece0", surface: "#ecd6c0", accent: "#c4825a", primary: "#9a4b30", highlight: "#9a4b30", ink: "#3a2a22", muted: "#7a6558", line: "#e0c9b4" },
+    fonts: "boho",
   },
   seaGlass: {
     label: "Sea Glass & Coral",

@@ -12,6 +12,12 @@ const wave = (h: number, amp: number, len: number) => {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") repeat-x center / ${len}px ${h}px`;
 };
 
+/** A faint paper grain laid over the page background. */
+const grain = () => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .12  0 0 0 .09 0"/></filter><rect width="160" height="160" filter="url(#n)"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+
 export type Direction = {
   label: string;
   /** One sentence for the picker. */
@@ -19,7 +25,7 @@ export type Direction = {
   /** The ready-made palette that suits it (the studio can still choose any colours). */
   preset?: string;
   /** How the guest enters the site after the password page. */
-  opening: "envelope" | "band" | "split" | "rise";
+  opening: "envelope" | "band" | "split" | "rise" | "arch";
   /** CSS variables this direction sets. Anything it leaves out keeps the Classic default. */
   vars: Record<string, string>;
 };
@@ -51,6 +57,27 @@ export const DIRECTIONS = {
       "--d-mark-rotate": "0deg",
       // Dark panels follow the main colour (deep teal), not the coral highlight.
       "--c-dark": "color-mix(in srgb, var(--c-primary) 78%, black)",
+    },
+  },
+  boho: {
+    label: "Boho Earth",
+    about: "For desert, rustic and relaxed celebrations: arch-shaped photo frames, wavy dividers, warm cream and terracotta with a soft paper grain. Opens with a sliding arch.",
+    preset: "desertClay",
+    opening: "arch",
+    vars: {
+      "--d-radius": "14px",
+      "--d-btn-radius": "14px",
+      "--d-pic-radius": "999px 999px 14px 14px",
+      "--d-card-top": "1px solid var(--c-line)",
+      "--d-track": ".7",
+      "--d-h-track": ".01em",
+      "--d-line-h": "12px",
+      "--d-line-mask": wave(12, 6, 34),
+      "--d-mark-size": "8px",
+      "--d-mark-radius": "50%",
+      "--d-mark-rotate": "0deg",
+      "--d-grain": grain(),
+      "--c-dark": "color-mix(in srgb, var(--c-primary) 72%, black)",
     },
   },
   romantic: {

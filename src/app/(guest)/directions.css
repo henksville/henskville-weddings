@@ -5,6 +5,8 @@
 .g-btn { border-radius: var(--d-btn-radius); }
 .g-pic { border-radius: var(--d-pic-radius); }
 
+body { background-image: var(--d-grain); }
+
 /* Heritage: pattern band across the top of every guest page, and scaled-down capital headings. */
 body::before { content: ""; display: var(--d-band-display); flex: none; height: var(--d-band-h); background: var(--d-band-bg); }
 .g-hero h1 { font-size: calc(var(--d-h-scale) * clamp(2.5rem, 8vw, 4.4rem)); }
@@ -54,3 +56,10 @@ body::before { content: ""; display: var(--d-band-display); flex: none; height: 
 @keyframes rs-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rs-fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 10% { opacity: .85; } 90% { opacity: .7; } 100% { opacity: 0; transform: translate(40px, 105vh) rotate(380deg); } }
 @media (prefers-reduced-motion: reduce) { .rs-card, .rs-actions { animation: none; } .rs-petal { display: none; } }
+
+/* Boho opening: an arch-shaped door slides up to reveal the invitation. */
+.hb-wrap.ba { background: var(--c-dark); }
+.hb-wrap.ba .hb-frame { border-top: 0; border-radius: 999px 999px 14px 14px; min-height: 340px; }
+.hb-wrap.ba .hb-card { padding-top: 3.4rem; }
+.hb-wrap.ba .hb-cover { background: repeating-radial-gradient(circle at 50% 100%, var(--c-accent) 0 16px, var(--c-surface) 16px 32px, var(--c-primary) 32px 48px); }
+.hb-wrap.ba.open .hb-cover { transform: translateY(-105%); }

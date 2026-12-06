@@ -30,6 +30,7 @@
   --d-mark-rotate: 45deg;
   --d-h-case: none;
   --d-h-style: normal;
+  --d-grain: none;
   --d-h-font: var(--font-display), Didot, Georgia, serif;
   --d-h2-scale: 1;
   --d-mark-shadow: none;

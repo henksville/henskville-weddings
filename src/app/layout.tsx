@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { after, connection } from "next/server";
 import { Suspense } from "react";
-import { Allura, Bodoni_Moda, Cinzel, Cormorant_Garamond, EB_Garamond, Great_Vibes, Lora, Parisienne, Pinyon_Script, Playfair_Display, Raleway } from "next/font/google";
+import { Allura, Bodoni_Moda, Cinzel, Cormorant_Garamond, DM_Sans, EB_Garamond, Great_Vibes, Lora, Parisienne, Pinyon_Script, Playfair_Display, Raleway } from "next/font/google";
 import { getSettings } from "@/lib/settings";
 import { themeVars } from "@/lib/settings-core";
 import { fillFromHandoffIfEmpty } from "@/lib/handoff";
@@ -20,7 +20,8 @@ const parisienne = Parisienne({ variable: "--f-parisienne", subsets: ["latin"], 
 const cinzel = Cinzel({ variable: "--f-cinzel", subsets: ["latin"] });
 const raleway = Raleway({ variable: "--f-raleway", subsets: ["latin"], style: ["normal", "italic"] });
 const allura = Allura({ variable: "--f-allura", subsets: ["latin"], weight: "400" });
-const FONTS = [bodoni, cormorant, pinyon, playfair, lora, greatvibes, ebgaramond, parisienne, cinzel, raleway, allura].map((f) => f.variable).join(" ");
+const dmsans = DM_Sans({ variable: "--f-dmsans", subsets: ["latin"], style: ["normal", "italic"] });
+const FONTS = [bodoni, cormorant, pinyon, playfair, lora, greatvibes, ebgaramond, parisienne, cinzel, raleway, allura, dmsans].map((f) => f.variable).join(" ");
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
