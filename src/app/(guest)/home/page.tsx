@@ -5,6 +5,8 @@ import { firstNames } from "@/lib/guests";
 import { roman } from "@/lib/content-defaults";
 import { photoBg } from "@/lib/settings-core";
 import { Countdown } from "../ui";
+import { Crest } from "../crest";
+import { hasCrest } from "@/lib/directions";
 
 export const metadata = { title: "Welcome" };
 
@@ -19,6 +21,7 @@ async function Body() {
       <section className="g-hero-photo">
         <div className="g-hero-pic" style={{ backgroundImage: photoBg(s.theme.images.home) }} />
         <div className="g-hero-text">
+          {hasCrest(s.theme.direction) && <Crest monogram={s.couple.monogram} size={52} />}
           <p className="eyebrow">Welcome, {firstNames(party.members)}</p>
           <h1>{s.couple.names}</h1>
           <p className="g-tag">{content.home.tagline.split("\n").map((l, i) => <span key={i}>{l}<br /></span>)}</p>

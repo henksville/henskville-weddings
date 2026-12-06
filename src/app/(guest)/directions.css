@@ -70,3 +70,17 @@ body::before { content: ""; display: var(--d-band-display); flex: none; height: 
 .gs-wrap.gn .gs-frame { border-radius: 0; border: 1px solid var(--c-accent); outline: 1px solid var(--c-accent); outline-offset: 4px; }
 .gs-wrap.gn .gs-door { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c-accent) 70%, black) 0 14px, var(--c-accent) 14px 22px, color-mix(in srgb, var(--c-accent) 55%, black) 22px 34px); }
 .gs-wrap.gn .gs-seal { border-radius: 0; background: var(--c-dark); color: var(--c-accent); border: 1px solid var(--c-accent); font-family: var(--font-display), serif; font-size: .8rem; letter-spacing: .25em; text-transform: uppercase; box-shadow: 0 0 0 4px var(--c-dark); width: 110px; margin-left: -55px; height: 56px; margin-top: -28px; }
+
+/* Crest: the monogram shield on the entry and home pages, and the stamped-crest opening. */
+.g-crest { display: block; margin: 0 auto .4rem; }
+.cs-wrap { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: var(--c-dark); padding: 1rem; }
+.cs-stage { text-align: center; width: min(360px, 92vw); }
+.cs-card { position: relative; background: var(--c-card, var(--c-bg)); color: var(--c-ink); border: 1px solid var(--c-accent); outline: 1px solid var(--c-accent); outline-offset: 4px; padding: 1.6rem 1.2rem 2rem; }
+.cs-crest { animation: cs-stamp 1.3s .3s cubic-bezier(.2, .9, .3, 1.2) both; }
+.cs-crest .g-crest { margin-bottom: 1rem; }
+.cs-text { animation: rs-fade 1.2s 1.5s both; }
+.cs-text .env-names { font-family: var(--font-script), cursive; font-size: 2.5rem; line-height: 1.1; white-space: nowrap; overflow: hidden; }
+.cs-text p { margin: .3rem 0; }
+.cs-actions { margin-top: 1.6rem; display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; animation: rs-fade 1s 2.4s both; }
+@keyframes cs-stamp { 0% { opacity: 0; transform: scale(2.4); } 60% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cs-crest, .cs-text, .cs-actions { animation: none; } }

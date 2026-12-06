@@ -25,7 +25,9 @@ export type Direction = {
   /** The ready-made palette that suits it (the studio can still choose any colours). */
   preset?: string;
   /** How the guest enters the site after the password page. */
-  opening: "envelope" | "band" | "split" | "rise" | "arch" | "curtain";
+  opening: "envelope" | "band" | "split" | "rise" | "arch" | "curtain" | "stamp";
+  /** Show the couple's monogram in a crest on the entry and home pages. */
+  crest?: boolean;
   /** CSS variables this direction sets. Anything it leaves out keeps the Classic default. */
   vars: Record<string, string>;
 };
@@ -57,6 +59,25 @@ export const DIRECTIONS = {
       "--d-mark-rotate": "0deg",
       // Dark panels follow the main colour (deep teal), not the coral highlight.
       "--c-dark": "color-mix(in srgb, var(--c-primary) 78%, black)",
+    },
+  },
+  crest: {
+    label: "Royal Crest",
+    about: "For formal ceremonies, church and traditional weddings: the couple's monogram in a crest on the entry and home pages, double gold borders, flourish dividers and classic capitals. Opens with the crest stamped in gold.",
+    preset: "royalNavy",
+    opening: "stamp",
+    crest: true,
+    vars: {
+      "--d-h-case": "uppercase",
+      "--d-h-track": ".06em",
+      "--d-h-scale": ".85",
+      "--d-track": ".95",
+      "--d-card-top": "3px double var(--c-accent)",
+      "--d-line-h": "5px",
+      "--d-line-bg": "linear-gradient(var(--c-accent), var(--c-accent)) top / 100% 1px no-repeat, linear-gradient(var(--c-accent), var(--c-accent)) bottom / 100% 1px no-repeat",
+      "--d-mark-size": "9px",
+      "--d-mark-shadow": "15px 0 0 -3px var(--c-accent), -15px 0 0 -3px var(--c-accent)",
+      "--c-dark": "color-mix(in srgb, var(--c-primary) 65%, black)",
     },
   },
   noir: {
@@ -188,3 +209,6 @@ export function directionVars(id: DirectionId | undefined, pattern = ""): Record
   }
   return vars;
 }
+
+/** Whether a direction shows the couple's crest. */
+export const hasCrest = (id: DirectionId | undefined): boolean => !!(DIRECTIONS[cleanDirection(id)] as Direction).crest;

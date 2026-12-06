@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DIRECTIONS, DIRECTION_IDS, DEFAULT_DIRECTION, cleanDirection, directionVars } from "../src/lib/directions.ts";
+import { DIRECTIONS, DIRECTION_IDS, DEFAULT_DIRECTION, cleanDirection, directionVars, hasCrest } from "../src/lib/directions.ts";
 import { DEFAULT_SETTINGS, FONT_PAIRS, THEME_PRESETS, cleanSettings, themeVars, withDefaults } from "../src/lib/settings-core.ts";
 
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
@@ -75,7 +75,7 @@ test("Heritage writes its pattern band, and a couple's own tile replaces the bui
 });
 
 test("every direction chooses a known opening", () => {
-  for (const id of DIRECTION_IDS) assert.ok(["envelope", "band", "split", "rise", "arch", "curtain"].includes(DIRECTIONS[id].opening), id);
+  for (const id of DIRECTION_IDS) assert.ok(["envelope", "band", "split", "rise", "arch", "curtain", "stamp"].includes(DIRECTIONS[id].opening), id);
   assert.equal(DIRECTIONS.classic.opening, "envelope");
   assert.equal(DIRECTIONS.heritage.opening, "band");
 });
@@ -113,4 +113,11 @@ test("Noir swaps every light-page assumption: dark cards, light text on dark pan
   // Classic and the light directions keep white cards (nothing written).
   assert.equal(directionVars("classic")["--d-card"], undefined);
   assert.equal(directionVars("coastal")["--d-card"], undefined);
+});
+
+test("Royal Crest shows the crest and stamps it on opening; no other direction shows a crest", () => {
+  assert.equal(hasCrest("crest"), true);
+  for (const id of DIRECTION_IDS) if (id !== "crest") assert.equal(hasCrest(id), false, id);
+  assert.equal(DIRECTIONS.crest.opening, "stamp");
+  assert.equal(hasCrest(undefined), false);
 });

@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Crest } from "../crest";
 
-export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: "envelope" | "band" | "split" | "rise" | "arch" | "curtain" }) {
+export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: "envelope" | "band" | "split" | "rise" | "arch" | "curtain" | "stamp" }) {
   const [open, setOpen] = useState(false);
   const [video, setVideo] = useState(false);
   const vid = useRef<HTMLVideoElement>(null);
@@ -25,6 +26,34 @@ export function Envelope({ names, monogram, when, where, video: src, opening = "
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, [names]);
+
+  if (opening === "stamp") {
+    return (
+      <div className="cs-wrap">
+        <div className="cs-stage">
+          <div className="cs-card">
+            <div className="cs-crest"><Crest monogram={monogram} size={84} /></div>
+            <div className="cs-text">
+              <p className="eyebrow">Request the pleasure</p>
+              <div className="env-names" ref={namesRef}>{names}</div>
+              <div className="rule"><i /></div>
+              <p>{when}</p><p className="g-small" style={{ margin: 0 }}>{where}</p>
+            </div>
+          </div>
+          <div className="cs-actions">
+            {src && <button className="g-btn ghost light" onClick={play}>Watch our save the date</button>}
+            <button className="g-btn" onClick={() => router.push("/home")}>Enter the website</button>
+          </div>
+        </div>
+        {video && (
+          <div className="vid" role="dialog" aria-label="Save the date video">
+            <button className="vid-close" onClick={close} aria-label="Close video">&times;</button>
+            <video ref={vid} src={src} controls playsInline />
+          </div>
+        )}
+      </div>
+    );
+  }
 
   if (opening === "rise") {
     // Petal positions are fixed (not random) so the page renders the same on the server and the phone.
