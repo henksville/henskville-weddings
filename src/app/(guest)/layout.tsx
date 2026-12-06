@@ -7,6 +7,7 @@ import { navItems } from "@/lib/settings-core";
 import { hasFeature } from "@/lib/plans";
 import { currentParty } from "@/lib/guests";
 import { guestSignOut } from "./actions";
+import { SignOutButton } from "../sign-out";
 import { GuestNav } from "./ui";
 import "./guest.css";
 import "./pages.css";
@@ -21,7 +22,7 @@ export default function GuestLayout({ children }: { children: React.ReactNode })
       <header className="g-top">
         <Suspense fallback={<span className="g-mono" />}><Mono /></Suspense>
         <Suspense fallback={<span />}><Nav /></Suspense>
-        <form action={guestSignOut}><button className="g-link">Sign out</button></form>
+        <SignOutButton action={guestSignOut} triggerClass="g-link" buttonClass="g-btn" message="You’ll need your personal password from your invitation to get back in." />
       </header>
       {children}
     </div>

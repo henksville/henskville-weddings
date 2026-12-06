@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { q } from "@/lib/db";
 import { can, currentAdmin, ROLE_LABEL, type Role } from "@/lib/auth";
 import { logout } from "./actions";
+import { SignOutButton } from "../sign-out";
 import { AddAdminForm, AdminRowActions } from "./forms";
 import { AdminNav } from "./nav";
 import { TZ } from "@/lib/tz";
@@ -60,7 +61,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
           <p className="a-note">Signed in as {me.email} &middot; {ROLE_LABEL[me.role]}</p></div>
         <div className="a-row-actions">
           <a className="a-link" href="/admin/recovery">Recovery codes</a>
-          <form action={logout}><button className="a-btn ghost">Sign out</button></form>
+          <SignOutButton action={logout} triggerClass="a-btn ghost" buttonClass="a-btn" message="You’ll need to sign in again, and anything you haven’t saved will be lost." />
         </div>
       </div>
 

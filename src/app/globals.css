@@ -87,3 +87,10 @@ a { color: var(--c-highlight); }
 
 .foot { border-top: 2px solid var(--c-highlight); padding: 1.4rem 1.5rem; text-align: center; font-size: .95rem; color: var(--c-muted); }
 .foot nav { display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap; margin-top: .4rem; }
+
+/* "Are you sure?" pop-up (sign out). Follows the client's theme and design direction. */
+.confirm { border: 1px solid var(--c-line); border-top: 3px solid var(--c-highlight); border-radius: var(--d-radius); background: var(--d-card); color: var(--c-ink); padding: 0; width: min(92vw, 28rem); box-shadow: 0 24px 60px rgba(0, 0, 0, .3); text-align: left; }
+.confirm::backdrop { background: rgba(0, 0, 0, .45); }
+.confirm-in { padding: 1.4rem 1.5rem; }
+.confirm h2 { font-size: 1.5rem; margin: 0 0 .4rem; }
+.confirm-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; }
