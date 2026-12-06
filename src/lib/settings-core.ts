@@ -44,6 +44,11 @@ export const THEME_PRESETS: Record<string, { label: string; colors: Colors; font
     colors: { bg: "#fbf5e6", surface: "#f1e3bf", accent: "#c08a1f", primary: "#1f5c46", highlight: "#8c2a1e", ink: "#2a1a14", muted: "#6f5a4c", line: "#e4d3a8" },
     fonts: "heritage",
   },
+  gardenSage: {
+    label: "Garden Sage",
+    colors: { bg: "#f4f6ef", surface: "#e3eadb", accent: "#8aa07c", primary: "#5d6e52", highlight: "#a2536a", ink: "#2b2e26", muted: "#626a58", line: "#cfd8c4" },
+    fonts: "garden",
+  },
   seaGlass: {
     label: "Sea Glass & Coral",
     colors: { bg: "#f4f9fa", surface: "#dcecef", accent: "#7fb3c1", primary: "#2a6f82", highlight: "#b0533a", ink: "#1f3a45", muted: "#5b7480", line: "#cfe3e8" },

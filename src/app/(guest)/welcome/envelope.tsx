@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: "envelope" | "band" }) {
+export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: "envelope" | "band" | "split" }) {
   const [open, setOpen] = useState(false);
   const [video, setVideo] = useState(false);
   const vid = useRef<HTMLVideoElement>(null);
@@ -25,6 +25,36 @@ export function Envelope({ names, monogram, when, where, video: src, opening = "
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, [names]);
+
+  if (opening === "split") {
+    return (
+      <div className={`gs-wrap${open ? " open" : ""}`}>
+        <div className="gs-stage">
+          <div className="gs-frame">
+            <div className="hb-card">
+              <p className="eyebrow">You are invited</p>
+              <div className="env-names" ref={namesRef}>{names}</div>
+              <div className="rule"><i /></div>
+              <p>{when}</p><p className="g-small" style={{ margin: 0 }}>{where}</p>
+            </div>
+            <div className="gs-door l" /><div className="gs-door r" />
+            <button className="gs-seal" aria-label="Open your invitation" onClick={() => setOpen(true)} tabIndex={open ? -1 : 0}>{monogram}</button>
+          </div>
+          <p className="gs-hint">{open ? "" : "Tap the seal to open"}</p>
+          <div className={`hb-actions${open ? " shown" : ""}`}>
+            {src && <button className="g-btn ghost light" onClick={play}>Watch our save the date</button>}
+            <button className="g-btn" onClick={() => router.push("/home")}>Enter the website</button>
+          </div>
+        </div>
+        {video && (
+          <div className="vid" role="dialog" aria-label="Save the date video">
+            <button className="vid-close" onClick={close} aria-label="Close video">&times;</button>
+            <video ref={vid} src={src} controls playsInline />
+          </div>
+        )}
+      </div>
+    );
+  }
 
   if (opening === "band") {
     return (

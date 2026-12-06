@@ -72,7 +72,15 @@ test("Heritage writes its pattern band, and a couple's own tile replaces the bui
 });
 
 test("every direction chooses a known opening", () => {
-  for (const id of DIRECTION_IDS) assert.ok(["envelope", "band"].includes(DIRECTIONS[id].opening), id);
+  for (const id of DIRECTION_IDS) assert.ok(["envelope", "band", "split"].includes(DIRECTIONS[id].opening), id);
   assert.equal(DIRECTIONS.classic.opening, "envelope");
   assert.equal(DIRECTIONS.heritage.opening, "band");
+});
+
+test("Garden arches the photo frames, rounds the cards and italicises headings", () => {
+  const v = themeVars({ ...DEFAULT_SETTINGS.theme, direction: "garden" });
+  assert.equal(v["--d-h-style"], "italic");
+  assert.match(v["--d-pic-radius"], /^999px 999px/);
+  assert.equal(DIRECTIONS.garden.opening, "split");
+  assert.equal(DIRECTIONS.garden.preset, "gardenSage");
 });

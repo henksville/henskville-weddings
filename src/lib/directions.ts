@@ -19,7 +19,7 @@ export type Direction = {
   /** The ready-made palette that suits it (the studio can still choose any colours). */
   preset?: string;
   /** How the guest enters the site after the password page. */
-  opening: "envelope" | "band";
+  opening: "envelope" | "band" | "split";
   /** CSS variables this direction sets. Anything it leaves out keeps the Classic default. */
   vars: Record<string, string>;
 };
@@ -51,6 +51,26 @@ export const DIRECTIONS = {
       "--d-mark-rotate": "0deg",
       // Dark panels follow the main colour (deep teal), not the coral highlight.
       "--c-dark": "color-mix(in srgb, var(--c-primary) 78%, black)",
+    },
+  },
+  garden: {
+    label: "Garden Botanical",
+    about: "For outdoor, garden and spring weddings: arch-shaped photo frames, a leaf divider, italic headings and soft rounded cards. Opens with a seal that splits in two.",
+    preset: "gardenSage",
+    opening: "split",
+    vars: {
+      "--d-radius": "18px",
+      "--d-btn-radius": "999px",
+      "--d-pic-radius": "999px 999px 16px 16px",
+      "--d-card-top": "1px solid var(--c-line)",
+      "--d-shadow": "0 6px 20px color-mix(in srgb, var(--c-primary) 10%, transparent)",
+      "--d-track": ".6",
+      "--d-h-track": ".01em",
+      "--d-h-style": "italic",
+      "--d-mark-size": "11px",
+      "--d-mark-radius": "0 100% 0 100%",
+      "--d-mark-rotate": "-20deg",
+      "--c-dark": "color-mix(in srgb, var(--c-primary) 72%, black)",
     },
   },
   heritage: {

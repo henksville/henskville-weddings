@@ -25,5 +25,17 @@ body::before { content: ""; display: var(--d-band-display); flex: none; height: 
 .hb-cover span { margin-bottom: 1rem; padding: .35rem .9rem; background: var(--c-bg); color: var(--c-ink); font-size: .75rem; letter-spacing: .25em; text-transform: uppercase; }
 .hb-wrap.open .hb-cover { transform: translateX(105%); pointer-events: none; }
 .hb-actions { margin-top: 1.4rem; display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; opacity: 0; pointer-events: none; transition: opacity .8s 1.2s; }
-.hb-wrap.open .hb-actions { opacity: 1; pointer-events: auto; }
+.hb-wrap.open .hb-actions, .gs-wrap.open .hb-actions { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .hb-cover, .hb-actions { transition: none; } }
+
+/* Garden opening: a seal that splits in two to reveal the invitation. */
+.gs-wrap { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: var(--c-dark); padding: 1rem; }
+.gs-stage { text-align: center; width: min(360px, 92vw); }
+.gs-frame { position: relative; overflow: hidden; border-radius: 18px; background: var(--c-card, var(--c-bg)); color: var(--c-ink); min-height: 250px; display: flex; align-items: center; justify-content: center; }
+.gs-door { position: absolute; top: 0; bottom: 0; width: 50%; background: var(--c-primary); transition: transform 1.3s cubic-bezier(.6, 0, .2, 1); }
+.gs-door.l { left: 0; } .gs-door.r { right: 0; }
+.gs-wrap.open .gs-door.l { transform: translateX(-102%); } .gs-wrap.open .gs-door.r { transform: translateX(102%); }
+.gs-seal { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; border: 0; cursor: pointer; background: var(--c-accent); color: var(--c-bg); font-family: var(--font-script), cursive; font-size: 1.5rem; line-height: 1; box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-bg) 55%, transparent); transition: opacity .5s; }
+.gs-wrap.open .gs-seal { opacity: 0; pointer-events: none; }
+.gs-hint { color: var(--c-bg); letter-spacing: .25em; text-transform: uppercase; font-size: .75rem; margin-top: 1.2rem; min-height: 1em; }
+@media (prefers-reduced-motion: reduce) { .gs-door, .gs-seal { transition: none; } }
