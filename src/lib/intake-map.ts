@@ -3,6 +3,7 @@
 // first-start handoff and the tests share it. Anything the couple left blank keeps the default.
 import { DEFAULT_SETTINGS, FONT_PAIRS, THEME_PRESETS, cleanSettings, withDefaults, type Colors, type FontPair, type Settings } from "./settings-core.ts";
 import { DEFAULT_CONTENT, type Chapter, type PartyMember, type SiteContent, type Venue } from "./content-defaults.ts";
+import { cleanDirection } from "./directions.ts";
 import { MENU_PRESETS, cleanMenu, type MenuConfig } from "./menu.ts";
 import type { Intake } from "./intake-types.ts";
 
@@ -169,6 +170,8 @@ export function intakeToSettings(intake: Intake, pkg: "limited" | "full", tz = "
       preset: same ? preset : "custom",
       colors: same ? { ...presetColors } : themeColors(intake.colors, presetColors),
       fonts: fontOf(intake.font),
+      // The design direction the couple chose. An unknown or missing one stays Classic.
+      direction: cleanDirection(intake.direction),
     },
   };
   const cleaned = cleanSettings(raw, withDefaults(raw), true).settings;

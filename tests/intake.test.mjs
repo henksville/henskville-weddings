@@ -165,3 +165,17 @@ test("no sample names leak into the couple once the intake gives names", () => {
     assert.equal(s.couple.contact, "Kim or Lee");
   }
 });
+
+test("the design direction the couple chose becomes the site's direction", () => {
+  assert.equal(intakeToSettings({ ...FULL, direction: "heritage", palette: "jewelGold", font: "heritage" }, "full").theme.direction, "heritage");
+  assert.equal(intakeToSettings(FULL, "full").theme.direction, "classic", "no choice stays Classic");
+  assert.equal(intakeToSettings({ ...FULL, direction: "nope" }, "full").theme.direction, "classic", "an unknown id stays Classic");
+});
+
+test("a direction's suggested palette and font pass through unchanged when the couple keeps them", () => {
+  const colors = { bg: "#f4f9fa", accent: "#7fb3c1", highlight: "#b0533a", primary: "#2a6f82" };
+  const s = intakeToSettings({ ...FULL, direction: "coastal", palette: "seaGlass", font: "coastal", colors }, "full");
+  assert.equal(s.theme.direction, "coastal");
+  assert.equal(s.theme.preset, "seaGlass");
+  assert.equal(s.theme.fonts, "coastal");
+});

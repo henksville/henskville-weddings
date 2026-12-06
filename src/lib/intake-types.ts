@@ -16,7 +16,7 @@ export type Intake = {
   names: string; partner1: string; partner2: string; weddingDate: string; city: string; guestCount: string; domain: string;
   adultsOnly: boolean; contact: string; notes: string;
   // Look and feel
-  pinterest: string; palette: string; colors: { bg: string; accent: string; highlight: string; primary: string }; font: string; avoid: string;
+  direction: string; pinterest: string; palette: string; colors: { bg: string; accent: string; highlight: string; primary: string }; font: string; avoid: string;
   // Events, day by day
   events: IntakeEvent[]; days: IntakeDay[]; restricted: string; restrictedSeats: string;
   // Story
@@ -35,7 +35,7 @@ export type Intake = {
 
 export const BLANK_INTAKE: Intake = {
   names: "", partner1: "", partner2: "", weddingDate: "", city: "", guestCount: "", domain: "", adultsOnly: false, contact: "", notes: "",
-  pinterest: "", palette: "", colors: { bg: "#f5f1e8", accent: "#a88b5a", highlight: "#5c1f26", primary: "#454a38" }, font: "", avoid: "",
+  direction: "", pinterest: "", palette: "", colors: { bg: "#f5f1e8", accent: "#a88b5a", highlight: "#5c1f26", primary: "#454a38" }, font: "", avoid: "",
   events: [], days: [], restricted: "", restrictedSeats: "",
   tagline: "", howWeMet: "", proposalTitle: "", proposal: "", closing: "", traditions: "",
   party: [], partyHeadings: ["The Bridesmaids", "The Groomsmen"],
