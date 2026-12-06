@@ -19,7 +19,7 @@ export type Direction = {
   /** The ready-made palette that suits it (the studio can still choose any colours). */
   preset?: string;
   /** How the guest enters the site after the password page. */
-  opening: "envelope" | "band" | "split";
+  opening: "envelope" | "band" | "split" | "rise";
   /** CSS variables this direction sets. Anything it leaves out keeps the Classic default. */
   vars: Record<string, string>;
 };
@@ -51,6 +51,29 @@ export const DIRECTIONS = {
       "--d-mark-rotate": "0deg",
       // Dark panels follow the main colour (deep teal), not the coral highlight.
       "--c-dark": "color-mix(in srgb, var(--c-primary) 78%, black)",
+    },
+  },
+  romantic: {
+    label: "Romantic Script",
+    about: "Soft, classic romance in blush and rose: large script headings, pill buttons, rounded cards with soft shadows and small flower marks. Opens with a gentle fade-and-rise and drifting petals.",
+    preset: "roseBlush",
+    opening: "rise",
+    vars: {
+      "--d-radius": "16px",
+      "--d-btn-radius": "999px",
+      "--d-pic-radius": "16px",
+      "--d-card-top": "1px solid var(--c-line)",
+      "--d-shadow": "0 10px 28px color-mix(in srgb, var(--c-primary) 16%, transparent)",
+      "--d-track": ".55",
+      "--d-h-font": "var(--font-script), cursive",
+      "--d-h-track": "0",
+      "--d-h-scale": "1.25",
+      "--d-h2-scale": "1.3",
+      "--d-mark-size": "10px",
+      "--d-mark-radius": "50%",
+      "--d-mark-rotate": "0deg",
+      "--d-mark-shadow": "7px 0 0 -3px var(--c-accent), -7px 0 0 -3px var(--c-accent), 0 7px 0 -3px var(--c-accent), 0 -7px 0 -3px var(--c-accent)",
+      "--c-dark": "color-mix(in srgb, var(--c-primary) 70%, black)",
     },
   },
   garden: {

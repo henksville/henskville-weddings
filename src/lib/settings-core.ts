@@ -49,6 +49,11 @@ export const THEME_PRESETS: Record<string, { label: string; colors: Colors; font
     colors: { bg: "#f4f6ef", surface: "#e3eadb", accent: "#8aa07c", primary: "#5d6e52", highlight: "#a2536a", ink: "#2b2e26", muted: "#626a58", line: "#cfd8c4" },
     fonts: "garden",
   },
+  roseBlush: {
+    label: "Rose & Blush",
+    colors: { bg: "#fbf3f1", surface: "#f3dfdc", accent: "#c98d93", primary: "#9a4f5d", highlight: "#9a4f5d", ink: "#3a2b2d", muted: "#7a6468", line: "#ecd3d1" },
+    fonts: "romantic",
+  },
   seaGlass: {
     label: "Sea Glass & Coral",
     colors: { bg: "#f4f9fa", surface: "#dcecef", accent: "#7fb3c1", primary: "#2a6f82", highlight: "#b0533a", ink: "#1f3a45", muted: "#5b7480", line: "#cfe3e8" },
