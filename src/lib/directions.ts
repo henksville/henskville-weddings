@@ -25,7 +25,7 @@ export type Direction = {
   /** The ready-made palette that suits it (the studio can still choose any colours). */
   preset?: string;
   /** How the guest enters the site after the password page. */
-  opening: "envelope" | "band" | "split" | "rise" | "arch";
+  opening: "envelope" | "band" | "split" | "rise" | "arch" | "curtain";
   /** CSS variables this direction sets. Anything it leaves out keeps the Classic default. */
   vars: Record<string, string>;
 };
@@ -57,6 +57,29 @@ export const DIRECTIONS = {
       "--d-mark-rotate": "0deg",
       // Dark panels follow the main colour (deep teal), not the coral highlight.
       "--c-dark": "color-mix(in srgb, var(--c-primary) 78%, black)",
+    },
+  },
+  noir: {
+    label: "Black-Tie Noir",
+    about: "For evening, formal and luxury weddings: a dark page with gold hairlines, capital letters, double-line frames and an art-deco divider. Opens with a gold curtain.",
+    preset: "noirGold",
+    opening: "curtain",
+    vars: {
+      "--d-h-case": "uppercase",
+      "--d-h-track": ".08em",
+      "--d-h-scale": ".8",
+      "--d-track": "1.15",
+      "--d-card-top": "3px double var(--c-accent)",
+      "--d-line-h": "5px",
+      "--d-line-bg": "linear-gradient(var(--c-accent), var(--c-accent)) top / 100% 1px no-repeat, linear-gradient(var(--c-accent), var(--c-accent)) bottom / 100% 1px no-repeat",
+      "--d-mark-size": "9px",
+      "--d-card": "#1b1814",
+      "--d-dark-bg": "var(--c-dark)",
+      "--d-field-ink": "var(--c-ink)",
+      "--d-scheme": "dark",
+      "--c-on-dark": "var(--c-ink)",
+      "--c-dark": "color-mix(in srgb, var(--c-bg) 60%, black)",
+      "--c-light-text": "color-mix(in srgb, var(--c-ink) 85%, transparent)",
     },
   },
   boho: {

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: "envelope" | "band" | "split" | "rise" | "arch" }) {
+export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: "envelope" | "band" | "split" | "rise" | "arch" | "curtain" }) {
   const [open, setOpen] = useState(false);
   const [video, setVideo] = useState(false);
   const vid = useRef<HTMLVideoElement>(null);
@@ -56,9 +56,9 @@ export function Envelope({ names, monogram, when, where, video: src, opening = "
     );
   }
 
-  if (opening === "split") {
+  if (opening === "split" || opening === "curtain") {
     return (
-      <div className={`gs-wrap${open ? " open" : ""}`}>
+      <div className={`gs-wrap${opening === "curtain" ? " gn" : ""}${open ? " open" : ""}`}>
         <div className="gs-stage">
           <div className="gs-frame">
             <div className="hb-card">
@@ -68,7 +68,7 @@ export function Envelope({ names, monogram, when, where, video: src, opening = "
               <p>{when}</p><p className="g-small" style={{ margin: 0 }}>{where}</p>
             </div>
             <div className="gs-door l" /><div className="gs-door r" />
-            <button className="gs-seal" aria-label="Open your invitation" onClick={() => setOpen(true)} tabIndex={open ? -1 : 0}>{monogram}</button>
+            <button className="gs-seal" aria-label="Open your invitation" onClick={() => setOpen(true)} tabIndex={open ? -1 : 0}>{opening === "curtain" ? "Open" : monogram}</button>
           </div>
           <p className="gs-hint">{open ? "" : "Tap the seal to open"}</p>
           <div className={`hb-actions${open ? " shown" : ""}`}>

@@ -20,6 +20,7 @@ export const FONT_PAIRS = {
   modern: { label: "Modern (Cinzel · Raleway · Allura)", display: "--f-cinzel", serif: "--f-raleway", script: "--f-allura" },
   coastal: { label: "Coastal (Cormorant · Raleway · Parisienne)", display: "--f-cormorant", serif: "--f-raleway", script: "--f-parisienne" },
   boho: { label: "Boho (Playfair · DM Sans · Allura)", display: "--f-playfair", serif: "--f-dmsans", script: "--f-allura" },
+  noir: { label: "Noir (Cinzel · Cormorant · Allura)", display: "--f-cinzel", serif: "--f-cormorant", script: "--f-allura" },
   heritage: { label: "Heritage (Playfair · Lora · Pinyon)", display: "--f-playfair", serif: "--f-lora", script: "--f-pinyon" },
 } as const;
 export type FontPair = keyof typeof FONT_PAIRS;
@@ -59,6 +60,11 @@ export const THEME_PRESETS: Record<string, { label: string; colors: Colors; font
     label: "Desert Clay",
     colors: { bg: "#f6ece0", surface: "#ecd6c0", accent: "#c4825a", primary: "#9a4b30", highlight: "#9a4b30", ink: "#3a2a22", muted: "#7a6558", line: "#e0c9b4" },
     fonts: "boho",
+  },
+  noirGold: {
+    label: "Noir & Gold",
+    colors: { bg: "#14120f", surface: "#201d18", accent: "#c9a45c", primary: "#c9a45c", highlight: "#d8b66e", ink: "#efe6d2", muted: "#b3a98f", line: "#3a3426" },
+    fonts: "noir",
   },
   seaGlass: {
     label: "Sea Glass & Coral",

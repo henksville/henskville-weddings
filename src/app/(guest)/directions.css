@@ -6,6 +6,7 @@
 .g-pic { border-radius: var(--d-pic-radius); }
 
 body { background-image: var(--d-grain); }
+.g-gate input, .g-field input, .g-field textarea, .g-field select, .g-choice button, .g-amounts button { color: var(--d-field-ink); }
 
 /* Heritage: pattern band across the top of every guest page, and scaled-down capital headings. */
 body::before { content: ""; display: var(--d-band-display); flex: none; height: var(--d-band-h); background: var(--d-band-bg); }
@@ -63,3 +64,9 @@ body::before { content: ""; display: var(--d-band-display); flex: none; height: 
 .hb-wrap.ba .hb-card { padding-top: 3.4rem; }
 .hb-wrap.ba .hb-cover { background: repeating-radial-gradient(circle at 50% 100%, var(--c-accent) 0 16px, var(--c-surface) 16px 32px, var(--c-primary) 32px 48px); }
 .hb-wrap.ba.open .hb-cover { transform: translateY(-105%); }
+
+/* Noir opening: gold curtains part to reveal the invitation. */
+.gs-wrap.gn { background: var(--c-dark); }
+.gs-wrap.gn .gs-frame { border-radius: 0; border: 1px solid var(--c-accent); outline: 1px solid var(--c-accent); outline-offset: 4px; }
+.gs-wrap.gn .gs-door { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c-accent) 70%, black) 0 14px, var(--c-accent) 14px 22px, color-mix(in srgb, var(--c-accent) 55%, black) 22px 34px); }
+.gs-wrap.gn .gs-seal { border-radius: 0; background: var(--c-dark); color: var(--c-accent); border: 1px solid var(--c-accent); font-family: var(--font-display), serif; font-size: .8rem; letter-spacing: .25em; text-transform: uppercase; box-shadow: 0 0 0 4px var(--c-dark); width: 110px; margin-left: -55px; height: 56px; margin-top: -28px; }

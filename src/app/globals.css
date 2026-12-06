@@ -31,6 +31,11 @@
   --d-h-case: none;
   --d-h-style: normal;
   --d-grain: none;
+  --d-card: #fff;
+  --d-dark-bg: var(--c-ink);
+  --d-field-ink: fieldtext;
+  --d-scheme: normal;
+  --c-on-dark: var(--c-bg);
   --d-h-font: var(--font-display), Didot, Georgia, serif;
   --d-h2-scale: 1;
   --d-mark-shadow: none;
@@ -45,6 +50,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+html { color-scheme: var(--d-scheme); }
 body {
   background: var(--c-bg);
   color: var(--c-ink);
@@ -76,7 +82,7 @@ a { color: var(--c-highlight); }
 .doc .meta { color: var(--c-muted); font-size: 1rem; }
 .doc ul { padding-left: 1.2rem; }
 .doc li { margin: .3rem 0; }
-.doc .box { background: #fff; border: 1px solid var(--c-line); border-left: 3px solid var(--c-highlight); padding: 1rem 1.2rem; margin: 1.2rem 0; }
+.doc .box { background: var(--d-card); border: 1px solid var(--c-line); border-left: 3px solid var(--c-highlight); padding: 1rem 1.2rem; margin: 1.2rem 0; }
 .doc .back { display: inline-block; margin-bottom: 1.6rem; font-size: 1rem; }
 
 .foot { border-top: 2px solid var(--c-highlight); padding: 1.4rem 1.5rem; text-align: center; font-size: .95rem; color: var(--c-muted); }

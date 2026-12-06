@@ -37,7 +37,7 @@ test("only the look-and-feel owner can change the direction", () => {
 });
 
 test("a direction writes only its own variables, and Coastal writes the ones the pages read", () => {
-  for (const id of DIRECTION_IDS) for (const k of Object.keys(DIRECTIONS[id].vars)) assert.match(k, /^--(d-|c-dark$)/, `${id}: ${k}`);
+  for (const id of DIRECTION_IDS) for (const k of Object.keys(DIRECTIONS[id].vars)) assert.match(k, /^--(d-|c-dark$|c-on-dark$|c-light-text$)/, `${id}: ${k}`);
   const v = themeVars({ ...DEFAULT_SETTINGS.theme, direction: "coastal" });
   assert.equal(v["--d-btn-radius"], "999px");
   assert.match(v["--d-line-mask"], /^url\("data:image\/svg\+xml,/);
@@ -54,7 +54,10 @@ test("every direction's suggested palette and fonts exist and are readable", () 
     assert.ok(contrast(c.muted, c.bg) >= 4.5, `${p}: soft text on background`);
     assert.ok(contrast(c.bg, c.primary) >= 4.5, `${p}: button text`);
     assert.ok(contrast(c.highlight, c.bg) >= 4.5, `${p}: highlight text on background`);
-    assert.ok(contrast(c.highlight, "#ffffff") >= 4.5, `${p}: highlight text on white cards`);
+    const card = DIRECTIONS[id].vars["--d-card"] ?? "#ffffff";
+    assert.ok(contrast(c.highlight, card) >= 4.5, `${p}: highlight text on cards`);
+    assert.ok(contrast(c.ink, card) >= 4.5, `${p}: text on cards`);
+    assert.ok(contrast(c.muted, card) >= 4.5, `${p}: soft text on cards`);
   }
 });
 
@@ -72,7 +75,7 @@ test("Heritage writes its pattern band, and a couple's own tile replaces the bui
 });
 
 test("every direction chooses a known opening", () => {
-  for (const id of DIRECTION_IDS) assert.ok(["envelope", "band", "split", "rise", "arch"].includes(DIRECTIONS[id].opening), id);
+  for (const id of DIRECTION_IDS) assert.ok(["envelope", "band", "split", "rise", "arch", "curtain"].includes(DIRECTIONS[id].opening), id);
   assert.equal(DIRECTIONS.classic.opening, "envelope");
   assert.equal(DIRECTIONS.heritage.opening, "band");
 });
@@ -99,4 +102,15 @@ test("Boho arches the frames, adds a paper grain and uses wavy dividers; Classic
   assert.match(v["--d-line-mask"], /^url\(/);
   assert.equal(DIRECTIONS.boho.opening, "arch");
   assert.equal(directionVars("classic")["--d-grain"], undefined);
+});
+
+test("Noir swaps every light-page assumption: dark cards, light text on dark panels, dark form controls", () => {
+  const v = themeVars({ ...DEFAULT_SETTINGS.theme, direction: "noir" });
+  assert.equal(v["--d-card"], "#1b1814");
+  assert.equal(v["--d-scheme"], "dark");
+  assert.equal(v["--c-on-dark"], "var(--c-ink)");
+  assert.equal(DIRECTIONS.noir.opening, "curtain");
+  // Classic and the light directions keep white cards (nothing written).
+  assert.equal(directionVars("classic")["--d-card"], undefined);
+  assert.equal(directionVars("coastal")["--d-card"], undefined);
 });
