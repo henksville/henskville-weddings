@@ -25,7 +25,7 @@ export type Direction = {
   /** The ready-made palette that suits it (the studio can still choose any colours). */
   preset?: string;
   /** How the guest enters the site after the password page. */
-  opening: "envelope" | "band" | "split" | "rise" | "arch" | "curtain" | "stamp";
+  opening: "envelope" | "wave" | "band" | "split" | "rise" | "arch" | "curtain" | "stamp";
   /** Show the couple's monogram in a crest on the entry and home pages. */
   crest?: boolean;
   /** CSS variables this direction sets. Anything it leaves out keeps the Classic default. */
@@ -41,9 +41,9 @@ export const DIRECTIONS = {
   },
   coastal: {
     label: "Coastal Destination",
-    about: "Airy and light, for beach and destination weddings: soft rounded corners, a wave divider and gentle shadows.",
+    about: "Airy and light, for beach and destination weddings: soft rounded corners, a wave divider and gentle shadows. Opens with a slow wave wash.",
     preset: "seaGlass",
-    opening: "envelope",
+    opening: "wave",
     vars: {
       "--d-radius": "10px",
       "--d-btn-radius": "999px",

@@ -75,8 +75,10 @@ test("Heritage writes its pattern band, and a couple's own tile replaces the bui
 });
 
 test("every direction chooses a known opening", () => {
-  for (const id of DIRECTION_IDS) assert.ok(["envelope", "band", "split", "rise", "arch", "curtain", "stamp"].includes(DIRECTIONS[id].opening), id);
+  for (const id of DIRECTION_IDS) assert.ok(["envelope", "wave", "band", "split", "rise", "arch", "curtain", "stamp"].includes(DIRECTIONS[id].opening), id);
   assert.equal(DIRECTIONS.classic.opening, "envelope");
+  assert.equal(DIRECTIONS.coastal.opening, "wave");
+  assert.equal(new Set(DIRECTION_IDS.map((id) => DIRECTIONS[id].opening)).size, DIRECTION_IDS.length, "each direction has its own opening");
   assert.equal(DIRECTIONS.heritage.opening, "band");
 });
 

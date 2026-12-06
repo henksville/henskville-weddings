@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Crest } from "../crest";
 
-export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: "envelope" | "band" | "split" | "rise" | "arch" | "curtain" | "stamp" }) {
+export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: "envelope" | "wave" | "band" | "split" | "rise" | "arch" | "curtain" | "stamp" }) {
   const [open, setOpen] = useState(false);
   const [video, setVideo] = useState(false);
   const vid = useRef<HTMLVideoElement>(null);
@@ -45,6 +45,39 @@ export function Envelope({ names, monogram, when, where, video: src, opening = "
             <button className="g-btn" onClick={() => router.push("/home")}>Enter the website</button>
           </div>
         </div>
+        {video && (
+          <div className="vid" role="dialog" aria-label="Save the date video">
+            <button className="vid-close" onClick={close} aria-label="Close video">&times;</button>
+            <video ref={vid} src={src} controls playsInline />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (opening === "wave") {
+    return (
+      <div className="wv-wrap">
+        <div className="wv-stage">
+          <div className="wv-card">
+            <div className="hb-card">
+              <p className="eyebrow">You are invited</p>
+              <div className="env-names" ref={namesRef}>{names}</div>
+              <div className="rule"><i /></div>
+              <p>{when}</p><p className="g-small" style={{ margin: 0 }}>{where}</p>
+            </div>
+          </div>
+          <div className="wv-actions">
+            {src && <button className="g-btn ghost" onClick={play}>Watch our save the date</button>}
+            <button className="g-btn" onClick={() => router.push("/home")}>Enter the website</button>
+          </div>
+        </div>
+        {/* Two layers of sea that wash up over the screen and draw back, leaving the invitation behind. */}
+        {["back", "front"].map((layer) => (
+          <div key={layer} className={`wv-sea ${layer}`} aria-hidden>
+            <svg viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 22 q25 -26 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V41 H0Z" /></svg>
+          </div>
+        ))}
         {video && (
           <div className="vid" role="dialog" aria-label="Save the date video">
             <button className="vid-close" onClick={close} aria-label="Close video">&times;</button>
