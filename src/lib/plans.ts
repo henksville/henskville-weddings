@@ -16,7 +16,7 @@ export type Feature = keyof typeof FEATURES;
 export type Package = "limited" | "full";
 
 /** Paid extras on any package, never included automatically (switched on with HSK_ADDONS). */
-export const ADDON_ONLY: readonly Feature[] = ["checkin"];
+export const ADDON_ONLY: readonly Feature[] = ["uploads"];
 
 export const PACKAGES: Record<Package, { label: string; features: Feature[] }> = {
   limited: { label: "Essential", features: [] },

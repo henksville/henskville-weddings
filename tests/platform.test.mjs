@@ -13,13 +13,15 @@ test("Essential (limited) has none of the Signature-only features", () => {
 test("Signature (full) has every feature except paid add-ons", () => {
   const env = { HSK_PACKAGE: "full" };
   for (const f of Object.keys(FEATURES)) assert.equal(hasFeature(f, env), !ADDON_ONLY.includes(f), f);
-  assert.equal(hasFeature("checkin", env), false, "QR check-in is a $150 add-on, even on Signature");
+  assert.equal(hasFeature("checkin", env), true, "QR check-in is included in Signature");
+  assert.equal(hasFeature("uploads", env), false, "guest photo sharing is a $250 add-on, even on Signature");
 });
 
-test("the QR check-in add-on works on both packages", () => {
+test("the add-ons work: guest photos on both packages, QR check-in on Essential", () => {
+  assert.equal(hasFeature("uploads", { HSK_PACKAGE: "limited", HSK_ADDONS: "uploads" }), true);
+  assert.equal(hasFeature("uploads", { HSK_PACKAGE: "full", HSK_ADDONS: "sms,uploads" }), true);
   assert.equal(hasFeature("checkin", { HSK_PACKAGE: "limited", HSK_ADDONS: "checkin" }), true);
-  assert.equal(hasFeature("checkin", { HSK_PACKAGE: "full", HSK_ADDONS: "sms,checkin" }), true);
-  assert.equal(hasFeature("menu", { HSK_PACKAGE: "limited", HSK_ADDONS: "checkin" }), false);
+  assert.equal(hasFeature("menu", { HSK_PACKAGE: "limited", HSK_ADDONS: "uploads" }), false);
 });
 
 test("a missing or unknown package is treated as the smaller one", () => {
