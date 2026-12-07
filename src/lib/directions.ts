@@ -98,6 +98,13 @@ export const DIRECTIONS = {
       "--d-dark-bg": "var(--c-dark)",
       "--d-field-ink": "var(--c-ink)",
       "--d-scheme": "dark",
+      // Admin pages: dark versions of the tints, status labels and warning colours.
+      "--d-a-tint": "#23201a", "--d-a-tint-2": "#2d2920",
+      "--d-a-danger": "#f09a92", "--d-a-good": "#93d0a4",
+      "--d-a-warn-bg": "#33290f", "--d-a-warn-line": "#7a6428",
+      "--d-a-pill": "#4a3d18", "--d-a-pill-yes": "#23422c", "--d-a-pill-no": "#4c252a", "--d-a-pill-off": "#39342b",
+      "--d-a-ok-bg": "#17261b", "--d-a-bad-bg": "#2c1817",
+      "--d-a-pick": "var(--c-accent)", "--d-a-sms": "#2c2c2e",
       "--c-on-dark": "var(--c-ink)",
       "--c-dark": "color-mix(in srgb, var(--c-bg) 60%, black)",
       "--c-light-text": "color-mix(in srgb, var(--c-ink) 85%, transparent)",
