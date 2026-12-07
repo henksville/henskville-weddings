@@ -36,6 +36,15 @@ test("add-ons switch on single features, and unknown add-ons are ignored", () =>
   assert.equal(hasFeature("gifts", env), false);
 });
 
+test("a feature switched off for a client stays off, whatever the package or add-ons say", () => {
+  const env = { HSK_PACKAGE: "full", HSK_ADDONS: "uploads", HSK_OFF: "gifts, uploads,teleport" };
+  assert.equal(hasFeature("gifts", env), false);
+  assert.equal(hasFeature("uploads", env), false);
+  assert.equal(hasFeature("checkin", env), true, "other features are untouched");
+  // The studio sends "none" for an empty list.
+  assert.deepEqual([...featuresOf({ HSK_PACKAGE: "limited", HSK_ADDONS: "none", HSK_OFF: "none" })], []);
+});
+
 const input = (patch = {}) => ({ ...structuredClone(DEFAULT_SETTINGS), ...patch });
 
 test("the couple can change their facts but not the look", () => {

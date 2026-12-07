@@ -18,6 +18,8 @@ const env = {
   HSK_PACKAGE: plan === "signature" ? "full" : "limited",
   // The Signature demo also shows guest photo and video sharing (a paid add-on on any package).
   HSK_ADDONS: plan === "signature" ? "uploads" : "",
+  // Features switched off for this client, as the studio would set them (e.g. HSK_OFF=gifts,checkin).
+  HSK_OFF: process.env.HSK_OFF || "",
   LOCAL_DATA_DIR: `./.data/demo-${plan}`,
   NEXT_DIST_DIR: `.next-demo-${plan}`,
   COOKIE_PREFIX: `demo${plan}`,

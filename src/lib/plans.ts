@@ -1,5 +1,6 @@
 // What each package includes. The package is set per client deployment by Henskville in the
-// environment (HSK_PACKAGE, HSK_ADDONS), so a couple can't switch features on from their admin.
+// environment (HSK_PACKAGE, HSK_ADDONS, HSK_OFF), so a couple can't switch features on from their admin.
+// The business site's studio sets all three (theodunzes-designs src/lib/features.ts).
 // Pure, so tests can check the rules; pass env explicitly there.
 
 export const FEATURES = {
@@ -31,7 +32,10 @@ export function packageOf(env: Env = process.env): Package {
 
 export function featuresOf(env: Env = process.env): Set<Feature> {
   const set = new Set<Feature>(PACKAGES[packageOf(env)].features);
-  for (const a of (env.HSK_ADDONS || "").split(",").map((x) => x.trim())) if (a in FEATURES) set.add(a as Feature);
+  const list = (v?: string) => (v || "").split(",").map((x) => x.trim()).filter((x): x is Feature => Object.hasOwn(FEATURES, x));
+  for (const f of list(env.HSK_ADDONS)) set.add(f);
+  // Switched off for this client (they don't want it). Off wins over the package and add-ons; saved data is kept.
+  for (const f of list(env.HSK_OFF)) set.delete(f);
   return set;
 }
 
