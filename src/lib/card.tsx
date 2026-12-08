@@ -51,12 +51,19 @@ function loadAssets(): Promise<Assets> {
 }
 
 /** The portrait from the theme, with its pixel size read from the file header. */
-async function loadPhoto(src: string): Promise<Photo | null> {
+/** The couple's uploaded photo, or a bundled demo photo (public/demo). */
+async function photoBytes(src: string): Promise<Buffer | null> {
+  const demo = /^\/demo\/(essential|signature)\/([\w-]+\.jpg)$/.exec(src);
+  if (demo) return readFile(join(process.cwd(), "public", "demo", demo[1], demo[2])).catch(() => null);
   const m = /^\/files\/(content\/.+)$/.exec(src);
-  if (!m) return null;
-  const f = await readImage(m[1]);
+  const f = m ? await readImage(m[1]) : null;
   if (!f) return null;
-  const buf = Buffer.isBuffer(f.body) ? f.body : Buffer.from(await new Response(f.body as ReadableStream).arrayBuffer());
+  return Buffer.isBuffer(f.body) ? f.body : Buffer.from(await new Response(f.body as ReadableStream).arrayBuffer());
+}
+
+async function loadPhoto(src: string): Promise<Photo | null> {
+  const buf = await photoBytes(src);
+  if (!buf) return null;
   const png = buf.subarray(0, 4).toString("hex") === "89504e47";
   if (png) return { buf, png, w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
   // JPEG: walk the markers to the frame header (SOF0-SOF15, except DHT/JPG/DAC).

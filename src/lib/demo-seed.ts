@@ -11,6 +11,27 @@ import { MENU_PRESETS, sampleChoice } from "./menu.ts";
 
 type Query = (sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
 
+/**
+ * The demos' photos, in public/demo/<variant>/. The couples in them are AI-generated (Meta), not real people:
+ * a white wedding for Essential, traditional outfits for Signature.
+ */
+export function demoPhotos(variant: "essential" | "signature") {
+  const pic = (name: string) => `/demo/${variant}/${name}.jpg`;
+  const signature = variant === "signature";
+  return {
+    images: {
+      gate: pic("gate"), home: pic("home"), story: pic("story"), storyPhoto: pic("proposal"), celebration: pic("celebration"),
+      circle: pic("party"), attire: pic("attire"), stay: pic("stay"), love: pic("love"),
+      share: signature ? pic("share") : "", card: signature ? pic("card") : "", pattern: "", // printed cards are Signature only
+    },
+    galleries: {
+      story: ["attire", "stay", "love"].map(pic),
+      celebration: ["celebration", "party", "story"].map(pic),
+    },
+    chapters: signature ? [pic("party"), pic("white")] : [pic("party"), pic("celebration")],
+  };
+}
+
 const FIRST = ["Amara", "Kwame", "Lena", "Marcus", "Priya", "Diego", "Hana", "Samuel", "Zoe", "Tunde", "Grace", "Omar", "Ivy", "Felix", "Nia", "Leo", "Maya", "Eli", "Sade", "Jonah", "Ruth", "Kofi", "Ana", "Theo", "Bisi"];
 const LAST = ["Bello", "Carter", "Diallo", "Evans", "Fofana", "Garcia", "Huang", "Ibe", "Jensen", "Kim", "Lopez", "Mensah", "Nwosu", "Okoro", "Patel", "Quinn", "Reyes", "Silva", "Taylor", "Uche", "Vance", "Wu", "Xavier", "Young", "Zulu"];
 const STATUS = ["attending", "attending", "attending", "declined", "pending", "pending"] as const;
@@ -34,14 +55,19 @@ export async function seedDemo(query: Query, variant: "essential" | "signature",
     ? { couple: { names: "Kim & Lee", monogram: "K & L", partner1: "Kimberly Okoro", partner2: "Lee Carter", contact: "Kim or Lee" }, smsProgram: "Kim & Lee Wedding Updates",
         firstEvent: "2027-08-14T14:00:00-04:00", accessEnds: "2027-08-22", when: "August 14–15, 2027", theme: { ...DEFAULT_SETTINGS.theme, preset: "sageBlush", ...THEME_PRESETS.sageBlush } }
     : {};
+  const photos = demoPhotos(variant);
+  const theme = { ...(look.theme ?? DEFAULT_SETTINGS.theme), images: photos.images };
   await query("INSERT INTO site_content (key, data, updated_by) VALUES ('settings', $1, 'seed-demo') ON CONFLICT (key) DO NOTHING",
-    [JSON.stringify({ ...DEFAULT_SETTINGS, ...look, menu })]);
-  if (signature) {
-    // Kim & Lee marry in August, so their events move to that weekend (same Raleigh venues).
-    const day = (d: string) => d.replace("Saturday, September 18", "Saturday, August 14").replace("Sunday, September 19", "Sunday, August 15");
-    const content = { ...DEFAULT_CONTENT, venues: DEFAULT_CONTENT.venues.map((v) => ({ ...v, date: day(v.date) })) };
-    await query("INSERT INTO site_content (key, data, updated_by) VALUES ('main', $1, 'seed-demo') ON CONFLICT (key) DO NOTHING", [JSON.stringify(content)]);
-  }
+    [JSON.stringify({ ...DEFAULT_SETTINGS, ...look, theme, menu })]);
+  // Kim & Lee marry in August, so their events move to that weekend (same Raleigh venues).
+  const day = (d: string) => (signature ? d.replace("Saturday, September 18", "Saturday, August 14").replace("Sunday, September 19", "Sunday, August 15") : d);
+  const content = {
+    ...DEFAULT_CONTENT,
+    venues: DEFAULT_CONTENT.venues.map((v) => ({ ...v, date: day(v.date) })),
+    chapters: DEFAULT_CONTENT.chapters.map((c, i) => ({ ...c, image: photos.chapters[i] ?? "" })),
+    galleries: photos.galleries,
+  };
+  await query("INSERT INTO site_content (key, data, updated_by) VALUES ('main', $1, 'seed-demo') ON CONFLICT (key) DO NOTHING", [JSON.stringify(content)]);
 
   const passwords: string[] = [];
   for (let i = 0; i < 25; i++) {

@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   // The embedded local-development database ships WebAssembly; load it from node_modules as-is.
   serverExternalPackages: ["@electric-sql/pglite"],
   // The invitation card is drawn on the server from these files, so ship them with that route.
-  outputFileTracingIncludes: { "/admin/cards/file": ["./src/assets/fonts/*.woff"], "/admin/guests/menu-pdf": ["./src/assets/fonts/*.woff"] },
+  outputFileTracingIncludes: { "/admin/cards/file": ["./src/assets/fonts/*.woff", "./public/demo/**/card.jpg"], "/admin/guests/menu-pdf": ["./src/assets/fonts/*.woff"] },
   async headers() {
     const common = [
       { key: "X-Content-Type-Options", value: "nosniff" },
