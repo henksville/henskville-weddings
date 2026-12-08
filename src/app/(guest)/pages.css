@@ -33,7 +33,7 @@
 .g-banner-in h1 { font-size: clamp(2.3rem, 7vw, 4rem); margin: 0; }
 
 .g-hero-photo { display: grid; grid-template-columns: 1fr 1fr; min-height: 86vh; background: #111; color: var(--c-on-dark); }
-.g-hero-pic { background: center 25% / cover; filter: grayscale(1); }
+.g-hero-pic { background: center 25% / cover; }
 .g-hero-text { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 3rem 1.5rem; }
 .g-hero-text h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); margin: .2rem 0; }
 .g-hero-text .eyebrow, .g-hero-text .g-date { color: var(--c-light-text); }
