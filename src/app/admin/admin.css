@@ -111,6 +111,9 @@
 .a-pager { display: flex; justify-content: flex-end; align-items: center; gap: .6rem 1.2rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .a-pager-controls { display: flex; align-items: center; gap: .6rem; }
 .a-pager-controls select { width: auto; padding: .35rem .5rem; }
+.a-pager-arrow { font-weight: 600; }
+.a-pager-arrow.disabled, .a-pager-arrow:disabled { opacity: .35; cursor: default; pointer-events: none; }
+.a-pager-ellipsis { padding: .5rem .3rem; color: var(--soft); }
 
 /* invitations */
 .a-meter { height: 10px; background: var(--d-a-pill-off, #e4dccb); border-radius: 6px; overflow: hidden; margin: .6rem 0 .2rem; }

@@ -3,6 +3,7 @@ import { useActionState, useMemo, useState } from "react";
 import { emailContent, MAX_REMINDERS, smsSegments, smsText, updateEmail, updateSmsText, UPDATE_SMS_MAX, type Brand, type Kind } from "@/lib/templates";
 import { cancelQueued, queueMessages, sendNow } from "./actions";
 import { addDays, fmtDue, pastDue, scheduleFor, todayCentral, type RsvpWindow } from "@/lib/deadline";
+import { pageItems } from "../pager-utils";
 
 export type Row = {
   id: string; label: string; name: string; last_name: string; first_name: string; status: string; ceremony: boolean; has_email: boolean; has_phone: boolean; sms_ok: boolean;
@@ -88,9 +89,13 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
           </select>
           {pages > 1 && (
             <span className="a-tabs">
-              {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-                <button key={p} type="button" className={p === curPage ? "on" : ""} onClick={() => setPage(p)}>{p}</button>
-              ))}
+              <button type="button" aria-label="First page" className="a-pager-arrow" disabled={curPage <= 1} onClick={() => setPage(1)}>&laquo;</button>
+              <button type="button" aria-label="Previous page" className="a-pager-arrow" disabled={curPage <= 1} onClick={() => setPage(curPage - 1)}>&lsaquo;</button>
+              {pageItems(curPage, pages).map((it, i) => it === "…"
+                ? <span key={`e${i}`} className="a-pager-ellipsis">&hellip;</span>
+                : <button key={it} type="button" className={it === curPage ? "on" : ""} onClick={() => setPage(it)}>{it}</button>)}
+              <button type="button" aria-label="Next page" className="a-pager-arrow" disabled={curPage >= pages} onClick={() => setPage(curPage + 1)}>&rsaquo;</button>
+              <button type="button" aria-label="Last page" className="a-pager-arrow" disabled={curPage >= pages} onClick={() => setPage(pages)}>&raquo;</button>
             </span>
           )}
         </div>
