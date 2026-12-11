@@ -46,7 +46,7 @@
 }
 .g-count { display: flex; gap: 1.6rem; margin-top: 1.4rem; min-height: 3.6rem; }
 .g-count b { display: block; font-family: var(--font-display), serif; font-weight: 400; font-size: 2rem; }
-.g-count span { font-size: .65rem; letter-spacing: calc(.2em * var(--d-track)); text-transform: uppercase; color: var(--c-light-text); }
+.g-count span { font-size: .65rem; letter-spacing: calc(.2em * var(--d-track)); text-transform: uppercase; color: color-mix(in srgb, currentColor 65%, transparent); }
 
 .g-chapters { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 60rem; margin: 2rem auto 0; }
 .g-chapter { position: relative; min-height: 22rem; background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: flex-end; padding: 1.6rem; color: var(--c-on-dark); text-decoration: none; text-align: left; overflow: hidden; }

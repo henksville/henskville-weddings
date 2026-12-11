@@ -116,6 +116,13 @@ export const MEAL_CHANGE_DAYS = [0, 90, 120] as const;
 export type MealChangeDays = (typeof MEAL_CHANGE_DAYS)[number];
 export const cleanMealDays = (v: unknown): MealChangeDays => (Number(v) === 0 ? 0 : Number(v) === 90 ? 90 : 120);
 
+/** The home page hero: "split" (photo beside the names, today's default) or "full-bleed" (photo fills the screen). */
+export const HOME_LAYOUTS = ["split", "full-bleed"] as const;
+export type HomeLayout = (typeof HOME_LAYOUTS)[number];
+export const DEFAULT_HOME_LAYOUT: HomeLayout = "split";
+export const cleanHomeLayout = (v: unknown, fallback: HomeLayout = DEFAULT_HOME_LAYOUT): HomeLayout =>
+  (HOME_LAYOUTS as readonly string[]).includes(v as string) ? (v as HomeLayout) : fallback;
+
 export type Settings = {
   couple: { names: string; monogram: string; partner1: string; partner2: string; contact: string };
   when: string; where: string; cityState: string;
@@ -130,7 +137,7 @@ export type Settings = {
   menu: MenuConfig;
   /** Attending guests may change their meal choices once, until this many days before the wedding (0 = never). Signature. */
   mealChange: { days: MealChangeDays };
-  theme: { preset: string; colors: Colors; fonts: FontPair; images: ThemeImages; direction: DirectionId };
+  theme: { preset: string; colors: Colors; fonts: FontPair; images: ThemeImages; direction: DirectionId; homeLayout: HomeLayout };
   media: { saveTheDate: string; engagement: string };
   /** The couple's own names for menu items (blank = the standard name), and optional pages left out. */
   nav: { labels: Partial<Record<GuestPath, string>>; hidden: GuestPath[] };
@@ -154,7 +161,7 @@ export const DEFAULT_SETTINGS: Settings = {
   restricted: { enabled: true, name: "Church ceremony", limit: 150 },
   menu: MENU_PRESETS.plated3.menu,
   mealChange: { days: 120 },
-  theme: { preset: "ivoryMerlot", ...THEME_PRESETS.ivoryMerlot, images: NO_IMAGES, direction: DEFAULT_DIRECTION },
+  theme: { preset: "ivoryMerlot", ...THEME_PRESETS.ivoryMerlot, images: NO_IMAGES, direction: DEFAULT_DIRECTION, homeLayout: DEFAULT_HOME_LAYOUT },
   media: { saveTheDate: "", engagement: "" },
   nav: { labels: {}, hidden: [] },
 };
@@ -178,7 +185,7 @@ export function withDefaults(saved: Partial<Settings> | null | undefined): Setti
     restricted: { ...d.restricted, ...s.restricted },
     menu: s.menu ?? d.menu,
     mealChange: { days: cleanMealDays(s.mealChange?.days ?? d.mealChange.days) },
-    theme: { ...d.theme, ...s.theme, colors: { ...d.theme.colors, ...s.theme?.colors }, images: { ...d.theme.images, ...s.theme?.images }, direction: cleanDirection(s.theme?.direction) },
+    theme: { ...d.theme, ...s.theme, colors: { ...d.theme.colors, ...s.theme?.colors }, images: { ...d.theme.images, ...s.theme?.images }, direction: cleanDirection(s.theme?.direction), homeLayout: cleanHomeLayout(s.theme?.homeLayout) },
     media: { ...d.media, ...s.media },
     nav: { labels: { ...s.nav?.labels }, hidden: s.nav?.hidden ?? [] },
   };
@@ -213,6 +220,7 @@ export function cleanSettings(raw: unknown, prev: Settings, canTheme: boolean): 
   if (m.error) return { error: m.error };
   const fonts = (Object.keys(FONT_PAIRS) as FontPair[]).includes(th.fonts as FontPair) ? (th.fonts as FontPair) : prev.theme.fonts;
   const direction = cleanDirection(th.direction, prev.theme.direction);
+  const homeLayout = cleanHomeLayout(th.homeLayout, prev.theme.homeLayout);
   const colors = Object.fromEntries((Object.keys(prev.theme.colors) as (keyof Colors)[]).map((k) => [k, hex(o(th.colors)[k], prev.theme.colors[k])])) as Colors;
   const images = Object.fromEntries((Object.keys(NO_IMAGES) as (keyof ThemeImages)[]).map((k) => [k, cleanImage(o(th.images)[k])])) as ThemeImages;
   const settings: Settings = {
@@ -228,7 +236,7 @@ export function cleanSettings(raw: unknown, prev: Settings, canTheme: boolean): 
     restricted: { enabled: rs.enabled === true, name: str(rs.name, 60) || "Ceremony", limit: Math.max(0, Math.min(5000, Math.floor(Number(rs.limit) || 0))) },
     menu: m.menu!,
     mealChange: { days: cleanMealDays(o(r.mealChange).days ?? prev.mealChange.days) },
-    theme: canTheme ? { preset: str(th.preset, 30), colors, fonts, images, direction } : prev.theme,
+    theme: canTheme ? { preset: str(th.preset, 30), colors, fonts, images, direction, homeLayout } : prev.theme,
     media: canTheme ? { saveTheDate: media(md.saveTheDate), engagement: media(md.engagement) } : prev.media,
     nav: { labels, hidden },
   };

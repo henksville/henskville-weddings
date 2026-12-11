@@ -215,6 +215,12 @@ function ThemeTab({ s, up, canTheme, setMsg, setBusy }: P & { canTheme: boolean;
       {(() => { const dir: Direction = DIRECTIONS[t.direction]; const p = dir.preset ? THEME_PRESETS[dir.preset] : null; return p && dir.preset ? (
         <div className="a-row-actions"><button className="a-btn ghost" onClick={() => up((d) => { d.theme.preset = dir.preset!; d.theme.colors = { ...p.colors }; d.theme.fonts = p.fonts; })}>Use this direction&rsquo;s suggested colours and fonts</button></div>
       ) : null; })()}
+      <h3>Home page layout</h3>
+      <div className="a-row-actions">
+        <button type="button" className={t.homeLayout !== "full-bleed" ? "a-btn" : "a-btn ghost"} aria-pressed={t.homeLayout !== "full-bleed"} onClick={() => up((d) => { d.theme.homeLayout = "split"; })}>Split &mdash; photo beside your names</button>
+        <button type="button" className={t.homeLayout === "full-bleed" ? "a-btn" : "a-btn ghost"} aria-pressed={t.homeLayout === "full-bleed"} onClick={() => up((d) => { d.theme.homeLayout = "full-bleed"; })}>Full-bleed &mdash; photo fills the screen</button>
+      </div>
+      <p className="a-note">Full-bleed only changes the top of the home page; the Chapters section below it is never covered by the photo, in either layout.</p>
       <h3>Theme</h3>
       <div className="a-row-actions">
         {Object.entries(THEME_PRESETS).map(([k, p]) => (
