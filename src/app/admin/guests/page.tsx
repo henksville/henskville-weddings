@@ -12,6 +12,7 @@ import { getTitles } from "@/lib/titles-db";
 import { setCeremony } from "./actions";
 import { getSettings } from "@/lib/settings";
 import { guestOpts } from "@/lib/features";
+import { clampPage, clampPerPage, Pager } from "../pager";
 
 export default function GuestsPage({ searchParams }: PageProps<"/admin/guests">) {
   return (
@@ -26,6 +27,13 @@ export default function GuestsPage({ searchParams }: PageProps<"/admin/guests">)
 
 type Row = { id: string; label: string; status: string; email: string | null; phone: string | null; size: number; rsvp_at: string | null; ceremony: boolean; people: { id: string; title?: string; first: string; last: string }[] | null };
 const STATUS: Record<string, string> = { pending: "Awaiting reply", attending: "Coming", declined: "Not coming" };
+const CONTACT_FILTERS: Record<string, { label: string; sql: string }> = {
+  missing: { label: "Missing both email and phone", sql: "(p.email IS NULL AND p.phone IS NULL)" },
+  "no-email": { label: "Missing email", sql: "p.email IS NULL" },
+  "no-phone": { label: "Missing phone", sql: "p.phone IS NULL" },
+  "has-email": { label: "Has email", sql: "p.email IS NOT NULL" },
+  "has-phone": { label: "Has phone", sql: "p.phone IS NOT NULL" },
+};
 
 async function Guests({ searchParams }: { searchParams: PageProps<"/admin/guests">["searchParams"] }) {
   await connection();
@@ -34,9 +42,10 @@ async function Guests({ searchParams }: { searchParams: PageProps<"/admin/guests
   const sp = await searchParams;
   const term = typeof sp.q === "string" ? sp.q.trim() : "";
   const status = typeof sp.status === "string" && STATUS[sp.status] ? sp.status : "";
-  const contact = sp.contact === "missing" ? "missing" : "";
+  const contact = typeof sp.contact === "string" && CONTACT_FILTERS[sp.contact] ? sp.contact : "";
   const cer = sp.cer === "yes" || sp.cer === "no" ? sp.cer : "";
   const sort = sp.sort === "first" || sp.sort === "new" ? sp.sort : "last";
+  const perPage = clampPerPage(sp.perPage);
   const order = sort === "new" ? "p.created_at DESC" : sort === "first"
     ? "lower((SELECT first_name FROM party_members WHERE party_id=p.id ORDER BY position LIMIT 1)), lower((SELECT last_name FROM party_members WHERE party_id=p.id ORDER BY position LIMIT 1))"
     : "lower((SELECT last_name FROM party_members WHERE party_id=p.id ORDER BY position LIMIT 1)), lower((SELECT first_name FROM party_members WHERE party_id=p.id ORDER BY position LIMIT 1))";
@@ -44,13 +53,17 @@ async function Guests({ searchParams }: { searchParams: PageProps<"/admin/guests
   const where: string[] = [], params: unknown[] = [];
   if (term) { params.push(`%${term}%`); where.push(`(p.label ILIKE $${params.length} OR p.email ILIKE $${params.length} OR p.phone ILIKE $${params.length})`); }
   if (status) { params.push(status); where.push(`p.status = $${params.length}`); }
-  if (contact) where.push("(p.email IS NULL AND p.phone IS NULL)");
+  if (contact) where.push(CONTACT_FILTERS[contact].sql);
   if (cer) where.push(cer === "yes" ? "p.ceremony" : "NOT p.ceremony");
+  const whereSql = where.length ? "WHERE " + where.join(" AND ") : "";
+  const matching = (await q<{ n: number }>(`SELECT count(*)::int AS n FROM parties p ${whereSql}`, params))[0]?.n ?? 0;
+  const page = clampPage(sp.page, Math.ceil(matching / perPage));
+  const limitIdx = params.length + 1, offsetIdx = params.length + 2;
   const rows = await q<Row>(
     `SELECT p.id, p.label, p.status, p.email, p.phone, p.rsvp_at, p.ceremony, count(m.id)::int AS size, (SELECT json_agg(json_build_object('id', id, 'title', title, 'first', first_name, 'last', last_name) ORDER BY position) FROM party_members WHERE party_id=p.id) AS people
        FROM parties p LEFT JOIN party_members m ON m.party_id = p.id
-      ${where.length ? "WHERE " + where.join(" AND ") : ""}
-      GROUP BY p.id ORDER BY ${order} LIMIT 1000`, params);
+      ${whereSql}
+      GROUP BY p.id ORDER BY ${order} LIMIT $${limitIdx} OFFSET $${offsetIdx}`, [...params, perPage, (page - 1) * perPage]);
 
   const stats = await q<{ status: string; parties: number; people: number }>(
     "SELECT p.status, count(DISTINCT p.id)::int AS parties, count(m.id)::int AS people FROM parties p LEFT JOIN party_members m ON m.party_id=p.id GROUP BY p.status");
@@ -72,10 +85,12 @@ async function Guests({ searchParams }: { searchParams: PageProps<"/admin/guests
     [c.label, c.options.map((item) => [item, menus.filter((x) => (x.menu?.[c.key] ?? []).includes(item)).length] as const)] as const);
 
   const link = (patch: Record<string, string>) => {
-    const u = new URLSearchParams({ ...(term && { q: term }), ...(status && { status }), ...(contact && { contact }), ...(cer && { cer }), ...(sort !== "last" && { sort }), ...patch });
+    const u = new URLSearchParams({ ...(term && { q: term }), ...(status && { status }), ...(contact && { contact }), ...(cer && { cer }), ...(sort !== "last" && { sort }), ...(perPage !== 25 && { perPage: String(perPage) }), ...patch });
     for (const [k, v] of [...u]) if (!v) u.delete(k);
     return `/admin/guests${u.size ? "?" + u : ""}`;
   };
+  const pagerLink = (patch: { page?: number | ""; perPage?: number }) =>
+    link({ ...(patch.page !== undefined && { page: String(patch.page) }), ...(patch.perPage !== undefined && { perPage: String(patch.perPage) }) });
 
   return (
     <>
@@ -111,6 +126,11 @@ async function Guests({ searchParams }: { searchParams: PageProps<"/admin/guests
             <select id="st" name="status" defaultValue={status}>
               <option value="">Everyone</option><option value="pending">Awaiting reply</option><option value="attending">Coming</option><option value="declined">Not coming</option>
             </select></div>
+          <div><label htmlFor="contact">Contact</label>
+            <select id="contact" name="contact" defaultValue={contact}>
+              <option value="">Everyone</option>
+              {Object.entries(CONTACT_FILTERS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+            </select></div>
           {list && <div><label htmlFor="cer">{list.name}</label>
             <select id="cer" name="cer" defaultValue={cer}>
               <option value="">Everyone</option><option value="yes">Invited to the {lname}</option><option value="no">Not invited to the {lname}</option>
@@ -128,6 +148,7 @@ async function Guests({ searchParams }: { searchParams: PageProps<"/admin/guests
           <button className="a-btn ghost" name="ceremony" value="1">Invite ticked guests to the {lname}</button>
           <button className="a-link danger" name="ceremony" value="0">Remove ticked guests from the {lname}</button>
         </div>}
+        <Pager page={page} perPage={perPage} total={matching} makeHref={pagerLink} />
         <div className="a-table-wrap">
           <table className="a-table">
             <thead><tr><th></th><th>Party (last name first)</th><th>Titles</th><th>Contact</th>{list && <th>{list.name}</th>}<th>Status</th></tr></thead>

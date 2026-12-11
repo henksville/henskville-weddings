@@ -20,12 +20,23 @@ const FILTERS = {
 } as const;
 type F = keyof typeof FILTERS;
 
+const CONTACT_FILTERS = {
+  "": ["Any contact info", () => true],
+  "has-email": ["Has email", (r: Row) => r.has_email],
+  "no-email": ["Missing email", (r: Row) => !r.has_email],
+  "has-phone": ["Has phone", (r: Row) => r.has_phone],
+  "no-phone": ["Missing phone", (r: Row) => !r.has_phone],
+} as const;
+type C = keyof typeof CONTACT_FILTERS;
+const PER_PAGE_OPTIONS = [25, 50, 100] as const;
+
 /** smsFeature: texts are part of this client's package. smsOn: the text service is connected. */
 export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoReminders, sampleEvents, menu, checkin = false }: {
   rows: Row[]; smsOn: boolean; smsFeature: boolean; brand: Brand; listName: string | null; autoReminders: boolean;
   sampleEvents: { title: string; date: string }[]; menu: boolean; checkin?: boolean;
 }) {
   const [filter, setFilter] = useState<F>("new");
+  const [contact, setContact] = useState<C>("");
   const [kind, setKind] = useState<Kind | "update">("invite");
   const [upd, setUpd] = useState({ subject: "", body: "", sms: "", includePassword: false, includePass: false });
   const [term, setTerm] = useState("");
@@ -34,14 +45,23 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
   const [email, setEmail] = useState(true);
   const [sms, setSms] = useState(false);
   const [win, setWin] = useState<RsvpWindow>(60);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState<(typeof PER_PAGE_OPTIONS)[number]>(25);
   const [s, act, pending] = useActionState(queueMessages, undefined);
 
   const shown = useMemo(() => {
     const t = term.toLowerCase();
-    const list = rows.filter((r) => FILTERS[filter][1](r) && `${r.label} ${r.name}`.toLowerCase().includes(t));
+    const list = rows.filter((r) => FILTERS[filter][1](r) && CONTACT_FILTERS[contact][1](r) && `${r.label} ${r.name}`.toLowerCase().includes(t));
     const key = (r: Row) => (sort === "last" ? `${r.last_name}\u0000${r.first_name}` : `${r.first_name}\u0000${r.last_name}`).toLowerCase();
     return [...list].sort((a, b) => key(a).localeCompare(key(b)));
-  }, [rows, filter, term, sort]);
+  }, [rows, filter, contact, term, sort]);
+  // Reset to page 1 whenever the filter changes (React's render-time state-reset pattern, not an effect).
+  const filterKey = `${filter}|${contact}|${term}|${sort}`;
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (filterKey !== prevFilterKey) { setPrevFilterKey(filterKey); setPage(1); }
+  const pages = Math.max(1, Math.ceil(shown.length / perPage));
+  const curPage = Math.min(page, pages);
+  const pageRows = shown.slice((curPage - 1) * perPage, curPage * perPage);
   // Families: parties whose main guest shares a last name, shown together with one tick box for all of them.
   const families = useMemo(() => {
     const m = new Map<string, string[]>();
@@ -70,19 +90,39 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
           <select id="srt" value={sort} onChange={(e) => setSort(e.target.value as "last" | "first")}>
             <option value="last">Last name (families together)</option><option value="first">First name</option>
           </select></div>
+        <div><label htmlFor="ctc">Contact</label>
+          <select id="ctc" value={contact} onChange={(e) => setContact(e.target.value as C)}>
+            {Object.entries(CONTACT_FILTERS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
+          </select></div>
+      </div>
+      <div className="a-row-actions">
+        <span className="a-note">{shown.length} matching</span>
+        <span className="a-note">Show</span>
+        <span className="a-tabs">
+          {PER_PAGE_OPTIONS.map((n) => (
+            <button key={n} type="button" className={perPage === n ? "on" : ""} onClick={() => { setPerPage(n); setPage(1); }}>{n}</button>
+          ))}
+        </span>
+        {pages > 1 && (
+          <span className="a-tabs">
+            {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
+              <button key={p} type="button" className={p === curPage ? "on" : ""} onClick={() => setPage(p)}>{p}</button>
+            ))}
+          </span>
+        )}
       </div>
       <div className="a-table-wrap i-list">
         <table className="a-table">
           <thead><tr>
-            <th><input type="checkbox" aria-label="Select all shown" checked={allOn} onChange={() => {
+            <th><input type="checkbox" aria-label="Select all matching this filter" checked={allOn} onChange={() => {
               const n = new Set(picked); for (const r of shown) { if (allOn) n.delete(r.id); else n.add(r.id); } setPicked(n);
             }} /></th>
             <th>Guest</th><th>Email</th>{smsFeature && <th>Text</th>}<th>Sent so far</th>
           </tr></thead>
           <tbody>
-            {shown.map((r, i) => {
+            {pageRows.map((r, i) => {
               const fam = families.get((r.last_name || "").toLowerCase()) ?? [];
-              const startsFamily = sort === "last" && fam.length > 1 && (i === 0 || (shown[i - 1].last_name || "").toLowerCase() !== (r.last_name || "").toLowerCase());
+              const startsFamily = sort === "last" && fam.length > 1 && (i === 0 || (pageRows[i - 1].last_name || "").toLowerCase() !== (r.last_name || "").toLowerCase());
               const famOn = fam.every((id) => picked.has(id));
               return [
               startsFamily && (
