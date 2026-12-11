@@ -108,6 +108,10 @@
 .c-fieldset { border: 0; padding: 0; margin: 0; }
 .g-map { color: var(--c-highlight); font-size: .9rem; }
 
+.a-pager { display: flex; justify-content: flex-end; align-items: center; gap: .6rem 1.2rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.a-pager-controls { display: flex; align-items: center; gap: .6rem; }
+.a-pager-controls select { width: auto; padding: .35rem .5rem; }
+
 /* invitations */
 .a-meter { height: 10px; background: var(--d-a-pill-off, #e4dccb); border-radius: 6px; overflow: hidden; margin: .6rem 0 .2rem; }
 .a-meter i { display: block; height: 100%; background: var(--c-highlight); }

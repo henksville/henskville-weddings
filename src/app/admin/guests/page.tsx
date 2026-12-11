@@ -12,7 +12,8 @@ import { getTitles } from "@/lib/titles-db";
 import { setCeremony } from "./actions";
 import { getSettings } from "@/lib/settings";
 import { guestOpts } from "@/lib/features";
-import { clampPage, clampPerPage, Pager } from "../pager";
+import { clampPage, clampPerPage, PER_PAGE_OPTIONS } from "../pager-utils";
+import { Pager } from "../pager";
 
 export default function GuestsPage({ searchParams }: PageProps<"/admin/guests">) {
   return (
@@ -91,6 +92,9 @@ async function Guests({ searchParams }: { searchParams: PageProps<"/admin/guests
   };
   const pagerLink = (patch: { page?: number | ""; perPage?: number }) =>
     link({ ...(patch.page !== undefined && { page: String(patch.page) }), ...(patch.perPage !== undefined && { perPage: String(patch.perPage) }) });
+  const pages = Math.max(1, Math.ceil(matching / perPage));
+  const perPageHrefs = Object.fromEntries(PER_PAGE_OPTIONS.map((n) => [n, pagerLink({ perPage: n, page: "" })]));
+  const pageHrefs = Array.from({ length: pages }, (_, i) => pagerLink({ page: i + 1 }));
 
   return (
     <>
@@ -120,6 +124,7 @@ async function Guests({ searchParams }: { searchParams: PageProps<"/admin/guests
       </section>}
 
       <section className="a-panel">
+        <Pager page={page} perPage={perPage} total={matching} perPageHrefs={perPageHrefs} pageHrefs={pageHrefs} />
         <form className="a-inline a-form" action="/admin/guests">
           <div><label htmlFor="q">Search name, email or phone</label><input id="q" name="q" defaultValue={term} /></div>
           <div><label htmlFor="st">Status</label>
@@ -148,7 +153,6 @@ async function Guests({ searchParams }: { searchParams: PageProps<"/admin/guests
           <button className="a-btn ghost" name="ceremony" value="1">Invite ticked guests to the {lname}</button>
           <button className="a-link danger" name="ceremony" value="0">Remove ticked guests from the {lname}</button>
         </div>}
-        <Pager page={page} perPage={perPage} total={matching} makeHref={pagerLink} />
         <div className="a-table-wrap">
           <table className="a-table">
             <thead><tr><th></th><th>Party (last name first)</th><th>Titles</th><th>Contact</th>{list && <th>{list.name}</th>}<th>Status</th></tr></thead>

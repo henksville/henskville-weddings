@@ -80,6 +80,21 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
 
   return (
     <form action={act} className="a-form" onSubmit={(e) => { if (!confirm(`Send ${total} message${total === 1 ? "" : "s"} now? This cannot be undone once they go out.`)) e.preventDefault(); }}>
+      <div className="a-pager">
+        <span className="a-note">{shown.length} matching</span>
+        <div className="a-pager-controls">
+          <select aria-label="Guests per page" value={perPage} onChange={(e) => setPerPage(Number(e.target.value) as (typeof PER_PAGE_OPTIONS)[number])}>
+            {PER_PAGE_OPTIONS.map((n) => <option key={n} value={n}>{n} per page</option>)}
+          </select>
+          {pages > 1 && (
+            <span className="a-tabs">
+              {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
+                <button key={p} type="button" className={p === curPage ? "on" : ""} onClick={() => setPage(p)}>{p}</button>
+              ))}
+            </span>
+          )}
+        </div>
+      </div>
       <div className="a-inline">
         <div><label htmlFor="flt">Show</label>
           <select id="flt" value={filter} onChange={(e) => setFilter(e.target.value as F)}>
@@ -94,22 +109,6 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
           <select id="ctc" value={contact} onChange={(e) => setContact(e.target.value as C)}>
             {Object.entries(CONTACT_FILTERS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
           </select></div>
-      </div>
-      <div className="a-row-actions">
-        <span className="a-note">{shown.length} matching</span>
-        <span className="a-note">Show</span>
-        <span className="a-tabs">
-          {PER_PAGE_OPTIONS.map((n) => (
-            <button key={n} type="button" className={perPage === n ? "on" : ""} onClick={() => { setPerPage(n); setPage(1); }}>{n}</button>
-          ))}
-        </span>
-        {pages > 1 && (
-          <span className="a-tabs">
-            {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-              <button key={p} type="button" className={p === curPage ? "on" : ""} onClick={() => setPage(p)}>{p}</button>
-            ))}
-          </span>
-        )}
       </div>
       <div className="a-table-wrap i-list">
         <table className="a-table">
