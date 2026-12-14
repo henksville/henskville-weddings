@@ -30,17 +30,11 @@ async function Body() {
   );
   return (
     <>
-      {s.theme.homeLayout === "full-bleed" ? (
-        // Same look as the password page's full-bleed photo (g-hero/g-hero-bg in guest.css).
-        <section className="g-hero g-hero-bg" style={{ backgroundImage: photoBg(s.theme.images.home) }}>
-          <div className="g-hero-in">{text}</div>
-        </section>
-      ) : (
-        <section className="g-hero-photo">
-          <div className="g-hero-pic" style={{ backgroundImage: photoBg(s.theme.images.home) }} />
-          <div className="g-hero-text">{text}</div>
-        </section>
-      )}
+      {/* Full-bleed forces the phone layout (pages.css) at every width: one column, photo behind, text over it. */}
+      <section className={`g-hero-photo${s.theme.homeLayout === "full-bleed" ? " g-hero-full" : ""}`}>
+        <div className="g-hero-pic" style={{ backgroundImage: photoBg(s.theme.images.home) }} />
+        <div className="g-hero-text">{text}</div>
+      </section>
       {chapters.length > 0 && (
         <section className="g-section center">
           <p className="eyebrow">{chapters.length > 1 ? `One love. ${chapters.length === 2 ? "Two" : chapters.length === 3 ? "Three" : chapters.length} celebrations.` : "Join us"}</p>
