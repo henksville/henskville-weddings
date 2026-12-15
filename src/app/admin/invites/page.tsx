@@ -3,13 +3,13 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { q } from "@/lib/db";
 import { currentAdmin } from "@/lib/auth";
-import { usedThisHour } from "@/lib/queue";
+import { usedThisHour, usedToday } from "@/lib/queue";
 import { smsReady } from "@/lib/sms";
-import { HOURLY_LIMIT } from "@/lib/templates";
+import { DRIP_SIZE } from "@/lib/templates";
 import { lastFirstLabel } from "@/lib/guestcore";
 import { reminderSettings } from "@/lib/reminders";
 import { addDays, REMINDER_SCHEDULES, todayCentral } from "@/lib/deadline";
-import { AutoReminders, SendingSwitch } from "./auto";
+import { AutoReminders, RateControls, SendingSwitch } from "./auto";
 import { AdminNav } from "../nav";
 import { InvitePicker, QueueButtons, type Row } from "./picker";
 import { TZ } from "@/lib/tz";
@@ -24,14 +24,13 @@ export default function InvitesPage() {
     <main className="a-wide">
       <AdminNav active="invites" />
       <h1>Invitations</h1>
-      <p className="a-note">Choose guests, then send their personal invitation, a reminder, or your own update by email, text, or both. Each message goes to one guest at a time, never more than {HOURLY_LIMIT} emails and {HOURLY_LIMIT} texts in any hour.</p>
+      <p className="a-note">Choose guests, then send their personal invitation, a reminder, or your own update by email, text, or both. Messages go out {DRIP_SIZE} at a time, about once a minute, up to the hourly rate and daily cap set below.</p>
       <Suspense fallback={<p className="a-note">Loading…</p>}><Body /></Suspense>
     </main>
   );
 }
 
 const when = (d: string | null) => d ? new Date(d).toLocaleString("en-US", { timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-const STATUS: Record<string, string> = { queued: "Waiting", sending: "Sending", sent: "Sent", failed: "Failed", skipped: "Skipped", cancelled: "Cancelled" };
 
 async function Body() {
   await connection();
@@ -48,19 +47,18 @@ async function Body() {
        FROM parties p LEFT JOIN messages m ON m.party_id = p.id GROUP BY p.id ORDER BY lower((SELECT last_name FROM party_members WHERE party_id=p.id ORDER BY position LIMIT 1)), lower((SELECT first_name FROM party_members WHERE party_id=p.id ORDER BY position LIMIT 1))`);
   const counts = await q<{ channel: string; status: string; n: number }>("SELECT channel, status, count(*)::int AS n FROM messages GROUP BY channel, status");
   const c = (ch: string, st: string) => counts.find((x) => x.channel === ch && x.status === st)?.n ?? 0;
+  const settings = await reminderSettings();
   const used = { email: await usedThisHour("email"), sms: await usedThisHour("sms") };
+  const usedEmailToday = await usedToday("email");
+  const emailAtCap = settings.dailyCap !== "unlimited" && usedEmailToday >= settings.dailyCap;
   const rows: Row[] = raw.map(({ people, ...r }) => ({ ...r, name: lastFirstLabel(people ?? []) || r.label }));
   const updates = await q<{ id: string; subject: string | null; sms: string | null; channels: string; created_by: string | null; created_at: string; sent: number; waiting: number }>(
     `SELECT u.id, u.subject, u.sms, u.channels, u.created_by, u.created_at,
             count(m.id) FILTER (WHERE m.status='sent')::int AS sent, count(m.id) FILTER (WHERE m.status IN ('queued','sending'))::int AS waiting
        FROM updates u LEFT JOIN messages m ON m.update_id=u.id GROUP BY u.id ORDER BY u.created_at DESC LIMIT 30`);
-  const history = await q<{ id: string; label: string | null; people: { title?: string; first: string; last: string }[] | null; subject: string | null; channel: string; kind: string; created_by: string | null; status: string; to_addr: string | null; error: string | null; created_at: string; sent_at: string | null }>(
-    `SELECT m.id, p.label, (SELECT subject FROM updates WHERE id=m.update_id) AS subject, (SELECT json_agg(json_build_object('title', title, 'first', first_name, 'last', last_name) ORDER BY position) FROM party_members WHERE party_id=p.id) AS people, m.channel, m.kind, m.created_by, m.status, m.to_addr, m.error, m.created_at, m.sent_at
-       FROM messages m LEFT JOIN parties p ON p.id=m.party_id ORDER BY m.created_at DESC LIMIT 60`);
   const waiting = c("email", "queued") + c("sms", "queued");
   const [site, content] = await Promise.all([getSettings(), getContent()]);
   const smsFeature = hasFeature("sms"), autoOn = hasFeature("autoReminders");
-  const settings = await reminderSettings();
   const today = todayCentral(), inWeek = addDays(today, 7);
   const pend = rows.filter((r) => r.status === "pending" && r.rsvp_due).map((r) => r.rsvp_due!);
   const autoSent = await q<{ n: number }>("SELECT count(*)::int AS n FROM messages WHERE created_by='automatic' AND status='sent'");
@@ -77,6 +75,23 @@ async function Body() {
       </div>
 
       <section className="a-panel">
+        <h2>This hour</h2>
+        <div className="a-meter"><i style={{ width: `${(used.email / settings.hourlyRate) * 100}%` }} /></div>
+        <p className="a-note">Email: {used.email} of {settings.hourlyRate} used{c("email", "queued") ? ` · ${c("email", "queued")} waiting, about ${Math.ceil(c("email", "queued") / settings.hourlyRate)} hour(s) to send` : ""}</p>
+        <div className="a-meter"><i style={{ width: `${(used.sms / settings.hourlyRate) * 100}%` }} /></div>
+        {smsFeature && <p className="a-note">Text: {used.sms} of {settings.hourlyRate} used{c("sms", "queued") ? ` · ${c("sms", "queued")} waiting` : ""}
+          {!smsReady() && " · Texts are not connected yet."}</p>}
+        <QueueButtons hasWaiting={waiting > 0} />
+      </section>
+
+      <section className="a-panel">
+        <h2>Choose guests</h2>
+        <InvitePicker rows={rows} smsOn={smsReady() || process.env.NODE_ENV !== "production"} smsFeature={smsFeature} autoReminders={autoOn}
+          brand={brandOf(site)} listName={site.restricted.enabled ? site.restricted.name : null} menu={site.menu.enabled} checkin={hasFeature("checkin")}
+          sampleEvents={chaptersFor(content, true).map((ch) => ({ title: ch.title, date: ch.date }))} emailAtCap={emailAtCap} />
+      </section>
+
+      <section className="a-panel">
         <h2>Sending switches</h2>
         <p className="a-note">Turn all sending on or off{smsFeature ? ", separately for email and text" : ""}. This covers invitations, automatic reminders and the QR entry passes. While a switch is off, nothing goes out on that channel and anything already waiting stays in the queue until you turn it back on.</p>
         <SendingSwitch channel="email" on={settings.email} hint="Emails are being sent." offNote="Emails are on hold. Nothing is emailed, and automatic emails (reminders, entry passes) wait until you turn this on." />
@@ -84,13 +99,8 @@ async function Body() {
       </section>
 
       <section className="a-panel">
-        <h2>This hour</h2>
-        <div className="a-meter"><i style={{ width: `${(used.email / HOURLY_LIMIT) * 100}%` }} /></div>
-        <p className="a-note">Email: {used.email} of {HOURLY_LIMIT} used{c("email", "queued") ? ` · ${c("email", "queued")} waiting, about ${Math.ceil(c("email", "queued") / HOURLY_LIMIT)} hour(s) to send` : ""}</p>
-        <div className="a-meter"><i style={{ width: `${(used.sms / HOURLY_LIMIT) * 100}%` }} /></div>
-        {smsFeature && <p className="a-note">Text: {used.sms} of {HOURLY_LIMIT} used{c("sms", "queued") ? ` · ${c("sms", "queued")} waiting` : ""}
-          {!smsReady() && " · Texts are not connected yet."}</p>}
-        <QueueButtons hasWaiting={waiting > 0} />
+        <h2>Sending rate</h2>
+        <RateControls hourlyRate={settings.hourlyRate} dailyCap={settings.dailyCap} canUnlimited={me.role === "owner" || me.role === "platform"} usedToday={usedEmailToday} atCap={emailAtCap} />
       </section>
 
       <section className="a-panel">
@@ -105,13 +115,6 @@ async function Body() {
           {autoOn && <div className="a-kpi"><b>{dl.auto}</b><span>Automatic reminders sent</span></div>}
         </div>
         {autoOn && <AutoReminders on={settings.auto} />}
-      </section>
-
-      <section className="a-panel">
-        <h2>Choose guests</h2>
-        <InvitePicker rows={rows} smsOn={smsReady() || process.env.NODE_ENV !== "production"} smsFeature={smsFeature} autoReminders={autoOn}
-          brand={brandOf(site)} listName={site.restricted.enabled ? site.restricted.name : null} menu={site.menu.enabled} checkin={hasFeature("checkin")}
-          sampleEvents={chaptersFor(content, true).map((ch) => ({ title: ch.title, date: ch.date }))} />
       </section>
 
       {updates.length > 0 && (
@@ -135,27 +138,6 @@ async function Body() {
           </div>
         </section>
       )}
-
-      <section className="a-panel">
-        <h2>Recent messages</h2>
-        <div className="a-table-wrap">
-          <table className="a-table">
-            <thead><tr><th>Guest</th><th>Type</th><th>Status</th><th>When</th><th>Details</th></tr></thead>
-            <tbody>
-              {history.map((h) => (
-                <tr key={h.id}>
-                  <td data-label="Guest">{h.people ? lastFirstLabel(h.people) : h.label ?? "Removed guest"}</td>
-                  <td data-label="Type">{h.kind === "invite" ? "Invitation" : h.kind === "reminder" ? (h.created_by === "automatic" ? "Automatic reminder" : "Reminder") : h.kind === "pass" ? "Entry pass (QR)" : h.kind === "passfinal" ? "Entry pass, 24 hours before" : `Update${h.subject ? `: ${h.subject}` : ""}`} by {h.channel === "sms" ? "text" : "email"}</td>
-                  <td data-label="Status"><span className={`a-pill m-${h.status}`}>{STATUS[h.status]}</span></td>
-                  <td data-label="When">{when(h.sent_at ?? h.created_at)}</td>
-                  <td data-label="Details" className="a-note">{h.error ?? h.to_addr ?? ""}</td>
-                </tr>
-              ))}
-              {!history.length && <tr><td colSpan={5} className="a-note">Nothing sent yet.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </>
   );
 }

@@ -14,7 +14,22 @@ export type Brand = {
 export type Recipient = { firstNames: string; password: string; events?: { title: string; date: string }[]; due?: string | null; menu?: boolean; passUrl?: string };
 
 export const MAX_REMINDERS = 5;
-export const HOURLY_LIMIT = 50;
+/** How many of each channel go out per drip (see the cron job and queueMessages/sendNow), roughly once a minute. */
+export const DRIP_SIZE = 10;
+
+/** How many emails/texts may go out an hour, admin's choice (Admin > Invitations > Sending rate). */
+export const HOURLY_RATES = [50, 100] as const;
+export type HourlyRate = (typeof HOURLY_RATES)[number];
+export const DEFAULT_HOURLY_RATE: HourlyRate = 50;
+export const cleanHourlyRate = (v: unknown): HourlyRate =>
+  (HOURLY_RATES as readonly number[]).includes(Number(v)) ? (Number(v) as HourlyRate) : DEFAULT_HOURLY_RATE;
+
+/** The email daily cap: Resend's free plan allows 100 a day; "unlimited" is for once it's upgraded to Pro or higher. */
+export const DAILY_CAP_FREE = 100;
+export type DailyCap = typeof DAILY_CAP_FREE | "unlimited";
+export const DEFAULT_DAILY_CAP: DailyCap = DAILY_CAP_FREE;
+export const cleanDailyCap = (v: unknown): DailyCap => (v === "unlimited" ? "unlimited" : DAILY_CAP_FREE);
+
 export const ADULTS_ONLY = "Please note that our celebration is adults only. We kindly ask that no children attend any of the events.";
 
 /** Swaps typographic characters (dashes, curly quotes) for plain ones, so a text isn't sent in the

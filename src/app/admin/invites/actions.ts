@@ -7,7 +7,7 @@ import { enqueue, processQueue, type MsgKind } from "@/lib/queue";
 import { smsReady } from "@/lib/sms";
 import { reminderSettings, saveReminderSettings } from "@/lib/reminders";
 import { cleanWindow } from "@/lib/deadline";
-import { HOURLY_LIMIT } from "@/lib/templates";
+import { cleanDailyCap, cleanHourlyRate, DRIP_SIZE } from "@/lib/templates";
 import { updateError, type Channel } from "@/lib/templates";
 import { getSettings } from "@/lib/settings";
 import { brandOf } from "@/lib/settings-core";
@@ -55,12 +55,13 @@ export async function queueMessages(_: InviteState, fd: FormData): Promise<Invit
   const r = await enqueue(ids, channels, kind, me.email, fd.get("resend") === "on", updateId, cleanWindow(fd.get("window")));
   if (updateId && !r.queued) await q("DELETE FROM updates WHERE id=$1", [updateId]); // nobody to send it to
   await audit(me, "messages.queued", { kind, channels: channels.join("+"), queued: r.queued });
-  const sent = r.queued ? await processQueue() : { email: 0, sms: 0 };
+  const sent = r.queued ? await processQueue(DRIP_SIZE) : { email: 0, sms: 0 };
   revalidatePath("/admin/invites");
   const skipped = Object.entries(r.skipped).map(([why, n]) => `${n} ${why.toLowerCase()}`).join(", ");
   return {
     ok: r.queued > 0,
-    message: `Queued ${r.queued} message${r.queued === 1 ? "" : "s"}. Sent ${sent.email + sent.sms} now; the rest go out automatically, up to ${HOURLY_LIMIT} emails and ${HOURLY_LIMIT} texts an hour.` +
+    message: `Queued ${r.queued} message${r.queued === 1 ? "" : "s"}. Sent ${sent.email + sent.sms} now; the rest go out automatically, ${DRIP_SIZE} at a time about once a minute, up to ${sw.hourlyRate} emails and ${sw.hourlyRate} texts an hour` +
+      (sw.dailyCap !== "unlimited" ? `, and ${sw.dailyCap} emails a day` : "") + "." +
       (skipped ? ` Skipped: ${skipped}.` : ""),
   };
 }
@@ -78,10 +79,10 @@ export async function setAutoReminders(fd: FormData) {
 export async function sendNow(): Promise<InviteState> {
   const me = await sender();
   if (demoBlocked()) return { error: demoBlocked()! };
-  const sent = await processQueue();
+  const sent = await processQueue(DRIP_SIZE);
   await audit(me, "messages.sent_now", sent);
   revalidatePath("/admin/invites");
-  return { ok: true, message: `Sent ${sent.email} email${sent.email === 1 ? "" : "s"} and ${sent.sms} text${sent.sms === 1 ? "" : "s"}. The hourly limit applies.` };
+  return { ok: true, message: `Sent ${sent.email} email${sent.email === 1 ? "" : "s"} and ${sent.sms} text${sent.sms === 1 ? "" : "s"}. Up to ${DRIP_SIZE} at a time; the rest keep going automatically.` };
 }
 
 export async function cancelQueued(): Promise<InviteState> {
@@ -100,5 +101,25 @@ export async function setSending(channel: "email" | "sms", on: boolean) {
   if (channel === "sms") requireFeature("sms");
   await saveReminderSettings({ [channel]: on }, me.email);
   await audit(me, `sending.${channel}_${on ? "on" : "off"}`, {});
+  revalidatePath("/admin/invites");
+}
+
+/** How many emails/texts go out an hour (50 or 100), on top of the DRIP_SIZE-at-a-time pacing. */
+export async function setHourlyRate(fd: FormData) {
+  const me = await sender();
+  const rate = cleanHourlyRate(fd.get("hourlyRate"));
+  await saveReminderSettings({ hourlyRate: rate }, me.email);
+  await audit(me, "sending.hourly_rate", { rate });
+  revalidatePath("/admin/invites");
+}
+
+/** The email daily cap (Resend's free-plan limit). Only an owner or Henksville support may remove it ("Unlimited", once Resend is upgraded). */
+export async function setDailyCap(fd: FormData) {
+  const me = await sender();
+  const wantsUnlimited = fd.get("dailyCap") === "unlimited";
+  if (wantsUnlimited && me.role !== "owner" && me.role !== "platform") throw new Error("Only the owner can remove the daily email cap.");
+  const cap = cleanDailyCap(fd.get("dailyCap"));
+  await saveReminderSettings({ dailyCap: cap }, me.email);
+  await audit(me, "sending.daily_cap", { cap });
   revalidatePath("/admin/invites");
 }

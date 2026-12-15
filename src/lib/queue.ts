@@ -4,7 +4,7 @@ import { sendEmail } from "./email";
 import { sendSms, smsReady } from "./sms";
 import { revealPw } from "./guests";
 import { cleanWindow, type RsvpWindow } from "./deadline";
-import { emailContent, HOURLY_LIMIT, MAX_REMINDERS, smsText, updateEmail, updateSmsText, type Channel, type Kind } from "./templates";
+import { DRIP_SIZE, emailContent, MAX_REMINDERS, smsText, updateEmail, updateSmsText, type Channel, type Kind } from "./templates";
 import { getSettings, siteUrl } from "./settings";
 import { codeFor, codeOf, eventsOfSite, passQrPng } from "./checkin-db";
 import { isPassKind, passEmail, passLink, passSmsText, type PassKind } from "./pass-messages";
@@ -24,6 +24,13 @@ type PartyRow = { entry_version: number; id: string; status: string; email: stri
 export async function usedThisHour(channel: Channel) {
   const r = await one<{ n: number }>(
     "SELECT count(*)::int AS n FROM messages WHERE channel=$1 AND status IN ('sent','failed','sending') AND attempted_at > now() - interval '1 hour'", [channel]);
+  return r?.n ?? 0;
+}
+
+/** How many emails were sent (or attempted) in the last 24 hours, for the daily cap (see reminderSettings.dailyCap). */
+export async function usedToday(channel: Channel) {
+  const r = await one<{ n: number }>(
+    "SELECT count(*)::int AS n FROM messages WHERE channel=$1 AND status IN ('sent','failed','sending') AND attempted_at > now() - interval '24 hours'", [channel]);
   return r?.n ?? 0;
 }
 
@@ -108,10 +115,11 @@ async function deliverPass(m: Msg, p: PartyRow) {
 }
 
 /**
- * Sends the next waiting messages, never more than HOURLY_LIMIT per channel in any 60 minutes.
+ * Sends the next waiting messages, never more than the admin's hourly rate per channel in any 60 minutes, nor
+ * (for email) the daily cap in any 24 hours — both set in Admin > Invitations > Sending rate.
  * Safe to run from the scheduler and the "send now" button at the same time: rows are claimed atomically.
  */
-export async function processQueue(maxPerChannel = HOURLY_LIMIT) {
+export async function processQueue(maxPerChannel = DRIP_SIZE) {
   // Anything stuck mid-send for 15 minutes (for example a timeout) goes back to the queue.
   await q("UPDATE messages SET status='queued' WHERE status='sending' AND attempted_at < now() - interval '15 minutes'");
   const report: Record<Channel, number> = { email: 0, sms: 0 };
@@ -119,7 +127,9 @@ export async function processQueue(maxPerChannel = HOURLY_LIMIT) {
   for (const channel of ["email", "sms"] as const) {
     if (!sending[channel]) continue; // switched off in Admin > Invitations: messages stay waiting, nothing goes out
     if (channel === "sms" && (!hasFeature("sms") || (!smsReady() && process.env.NODE_ENV === "production"))) continue;
-    const room = Math.min(HOURLY_LIMIT - (await usedThisHour(channel)), maxPerChannel);
+    // The daily cap is Resend-specific (its free plan allows 100 emails a day); texts (Twilio) have no daily cap here.
+    const dailyRoom = channel === "email" && sending.dailyCap !== "unlimited" ? sending.dailyCap - (await usedToday(channel)) : Infinity;
+    const room = Math.min(sending.hourlyRate - (await usedThisHour(channel)), dailyRoom, maxPerChannel);
     if (room <= 0) continue;
     const claimed = await q<Msg>(
       `UPDATE messages SET status='sending', attempted_at=now()

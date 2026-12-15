@@ -32,9 +32,9 @@ type C = keyof typeof CONTACT_FILTERS;
 const PER_PAGE_OPTIONS = [25, 50, 100] as const;
 
 /** smsFeature: texts are part of this client's package. smsOn: the text service is connected. */
-export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoReminders, sampleEvents, menu, checkin = false }: {
+export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoReminders, sampleEvents, menu, checkin = false, emailAtCap = false }: {
   rows: Row[]; smsOn: boolean; smsFeature: boolean; brand: Brand; listName: string | null; autoReminders: boolean;
-  sampleEvents: { title: string; date: string }[]; menu: boolean; checkin?: boolean;
+  sampleEvents: { title: string; date: string }[]; menu: boolean; checkin?: boolean; emailAtCap?: boolean;
 }) {
   const [filter, setFilter] = useState<F>("new");
   const [contact, setContact] = useState<C>("");
@@ -77,7 +77,8 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
   const sample = { firstNames: chosen[0]?.first_name || "Adaeze", password: "ABCDEFG-XXXX", events: sampleEvents, menu, passUrl: `https://${brand.domain}/pass/example`, due: kind === "invite" ? (chosen[0]?.rsvp_due ?? addDays(todayCentral(), win)) : (chosen[0]?.rsvp_due ?? null) };
   const mail = kind === "update" ? updateEmail(brand, upd, sample) : emailContent(brand, kind, sample);
   const text = kind === "update" ? updateSmsText(brand, upd, sample) : smsText(brand, kind, sample);
-  const total = (email ? reach.email : 0) + (sms ? reach.sms : 0);
+  const emailOn = email && !emailAtCap;
+  const total = (emailOn ? reach.email : 0) + (sms ? reach.sms : 0);
 
   return (
     <form action={act} className="a-form" onSubmit={(e) => { if (!confirm(`Send ${total} message${total === 1 ? "" : "s"} now? This cannot be undone once they go out.`)) e.preventDefault(); }}>
@@ -168,7 +169,7 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
           </fieldset>
         )}
         <fieldset><legend>By</legend>
-          <label className="a-check"><input type="checkbox" name="email" checked={email} onChange={(e) => setEmail(e.target.checked)} /> Email</label>
+          <label className="a-check"><input type="checkbox" name="email" checked={emailOn} disabled={emailAtCap} onChange={(e) => setEmail(e.target.checked)} /> Email{emailAtCap && <span className="a-note"> (today&rsquo;s cap is reached — resumes after midnight)</span>}</label>
           {smsFeature && <label className="a-check"><input type="checkbox" name="sms" checked={sms} disabled={!smsOn} onChange={(e) => setSms(e.target.checked)} /> Text message{!smsOn && " (not connected yet)"}</label>}
         </fieldset>
       </div>

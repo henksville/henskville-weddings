@@ -4,9 +4,13 @@ import { smsReady } from "./sms";
 import { remindersDueBy, scheduleFor, todayCentral } from "./deadline";
 import { hasFeature } from "./plans";
 import { TZ } from "./tz";
+import { cleanDailyCap, cleanHourlyRate, DEFAULT_DAILY_CAP, DEFAULT_HOURLY_RATE, type DailyCap, type HourlyRate } from "./templates.ts";
 
-/** auto: automatic RSVP reminders. email / sms: the sending switches. */
-type Settings = { auto: boolean; email: boolean; sms: boolean };
+/**
+ * auto: automatic RSVP reminders. email / sms: the sending switches (see sendingOn).
+ * hourlyRate: emails/texts an hour. dailyCap: the email daily cap (Resend's free-plan limit, or "unlimited" once upgraded).
+ */
+type Settings = { auto: boolean; email: boolean; sms: boolean; hourlyRate: HourlyRate; dailyCap: DailyCap };
 
 /**
  * The sending switches in Admin > Invitations. Emails are on unless an admin turns them off. Texts are OFF until an
@@ -15,7 +19,11 @@ type Settings = { auto: boolean; email: boolean; sms: boolean };
  */
 export async function reminderSettings(): Promise<Settings> {
   const row = await one<{ data: Partial<Settings> }>("SELECT data FROM site_content WHERE key='rsvp'");
-  return { auto: row?.data?.auto !== false, email: row?.data?.email !== false, sms: row?.data?.sms === true };
+  return {
+    auto: row?.data?.auto !== false, email: row?.data?.email !== false, sms: row?.data?.sms === true,
+    hourlyRate: cleanHourlyRate(row?.data?.hourlyRate ?? DEFAULT_HOURLY_RATE),
+    dailyCap: cleanDailyCap(row?.data?.dailyCap ?? DEFAULT_DAILY_CAP),
+  };
 }
 
 /** Saves some of the switches and keeps the others as they are. */

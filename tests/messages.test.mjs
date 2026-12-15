@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { smsText, emailContent, smsSegments, eventsSentence, HOURLY_LIMIT, MAX_REMINDERS, updateEmail, updateSmsText, updateError, UPDATE_SMS_MAX } from "../src/lib/templates.ts";
+import { smsText, emailContent, smsSegments, eventsSentence, DRIP_SIZE, HOURLY_RATES, DEFAULT_HOURLY_RATE, cleanHourlyRate, DAILY_CAP_FREE, cleanDailyCap, MAX_REMINDERS, updateEmail, updateSmsText, updateError, UPDATE_SMS_MAX } from "../src/lib/templates.ts";
 import { DEFAULT_SETTINGS, brandOf, withDefaults } from "../src/lib/settings-core.ts";
 import { DEFAULT_CONTENT, chaptersFor } from "../src/lib/content-defaults.ts";
 
@@ -10,8 +10,24 @@ const r = { firstNames: "Adaeze & Tobenna", password: "ADANWOS-ZGET" };
 const events = (onList) => chaptersFor(DEFAULT_CONTENT, onList).map((c) => ({ title: c.title, date: c.date }));
 
 test("limits", () => {
-  assert.equal(HOURLY_LIMIT, 50);
+  assert.deepEqual(HOURLY_RATES, [50, 100]);
+  assert.equal(DEFAULT_HOURLY_RATE, 50);
+  assert.equal(DRIP_SIZE, 10);
+  assert.equal(DAILY_CAP_FREE, 100);
   assert.equal(MAX_REMINDERS, 5);
+});
+
+test("hourly rate only accepts 50 or 100, else the default", () => {
+  assert.equal(cleanHourlyRate(50), 50);
+  assert.equal(cleanHourlyRate("100"), 100);
+  assert.equal(cleanHourlyRate(9999), DEFAULT_HOURLY_RATE);
+  assert.equal(cleanHourlyRate(undefined), DEFAULT_HOURLY_RATE);
+});
+
+test('daily cap is "unlimited" or the free-plan number, nothing else', () => {
+  assert.equal(cleanDailyCap("unlimited"), "unlimited");
+  assert.equal(cleanDailyCap(500), DAILY_CAP_FREE);
+  assert.equal(cleanDailyCap(undefined), DAILY_CAP_FREE);
 });
 
 test("texts carry the couple's names, their site, the password and opt-out wording", () => {
