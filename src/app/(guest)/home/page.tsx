@@ -32,7 +32,7 @@ async function Body() {
     <>
       {/* Full-bleed forces the phone layout (pages.css) at every width: one column, photo behind, text over it. */}
       <section className={`g-hero-photo${s.theme.homeLayout === "full-bleed" ? " g-hero-full" : ""}`}>
-        <div className="g-hero-pic" style={{ backgroundImage: photoBg(s.theme.images.home) }} />
+        <div className={`g-hero-pic${s.theme.homePhotoStyle === "grayscale" ? " g-hero-grayscale" : ""}`} style={{ backgroundImage: photoBg(s.theme.images.home) }} />
         <div className="g-hero-text">{text}</div>
       </section>
       {chapters.length > 0 && (

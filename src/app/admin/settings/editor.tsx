@@ -221,6 +221,11 @@ function ThemeTab({ s, up, canTheme, setMsg, setBusy }: P & { canTheme: boolean;
         <button type="button" className={t.homeLayout === "full-bleed" ? "a-btn" : "a-btn ghost"} aria-pressed={t.homeLayout === "full-bleed"} onClick={() => up((d) => { d.theme.homeLayout = "full-bleed"; })}>Full-bleed &mdash; photo fills the screen</button>
       </div>
       <p className="a-note">Full-bleed only changes the top of the home page; the Chapters section below it is never covered by the photo, in either layout.</p>
+      <h3>Home page photo</h3>
+      <div className="a-row-actions">
+        <button type="button" className={t.homePhotoStyle !== "grayscale" ? "a-btn" : "a-btn ghost"} aria-pressed={t.homePhotoStyle !== "grayscale"} onClick={() => up((d) => { d.theme.homePhotoStyle = "color"; })}>Colour</button>
+        <button type="button" className={t.homePhotoStyle === "grayscale" ? "a-btn" : "a-btn ghost"} aria-pressed={t.homePhotoStyle === "grayscale"} onClick={() => up((d) => { d.theme.homePhotoStyle = "grayscale"; })}>Black &amp; white</button>
+      </div>
       <h3>Theme</h3>
       <div className="a-row-actions">
         {Object.entries(THEME_PRESETS).map(([k, p]) => (
