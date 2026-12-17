@@ -134,7 +134,7 @@ export function RsvpFlow({ people, phone, email, address, hasAddress, due, opts 
           <div className="g-field"><label htmlFor="ph">Mobile phone</label>
             <input id="ph" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} /></div>
           {opts.sms && <label className="g-opt"><input type="checkbox" checked={contact.smsOk} onChange={(e) => setContact({ ...contact, smsOk: e.target.checked })} />
-            Text me reminders and updates about the wedding. Msg &amp; data rates may apply; reply STOP to opt out.</label>}
+            Text me my wedding invitation, RSVP reminders, and updates (including my entry pass). Msg &amp; data rates may apply; reply STOP to opt out.</label>}
           <div className="g-field"><label htmlFor="em">Email</label>
             <input id="em" type="email" autoComplete="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} /></div>
           <div className="g-field"><label htmlFor="nt">Allergies or a note for the couple (optional)</label>
