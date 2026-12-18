@@ -2,13 +2,20 @@ import Link from "next/link";
 import { hasFeature } from "@/lib/plans";
 import { demoMode } from "@/lib/demo";
 
-type Key = "home" | "guests" | "invites" | "cards" | "content" | "uploads" | "gifts" | "checkin" | "settings" | "notifications" | "privacy";
+type Key = "home" | "guests" | "invites" | "cards" | "content" | "uploads" | "gifts" | "checkin" | "settings" | "notifications" | "audit" | "messages" | "privacy";
 type Group = { key: string; label: string; href: string; tabs: [Key, string, string][] };
 
 /** Pages that live under one menu item, shown as tabs below the menu (like the tabs in Site content). Only sections the package includes. */
 const groups = (): Group[] => [
   { key: "guests", label: "Guests & RSVPs", href: "/admin/guests", tabs: [["guests", "/admin/guests", "Guests & RSVPs"], ["invites", "/admin/invites", "Invitations"], ...(hasFeature("cards") ? [["cards", "/admin/cards", "Printed cards"] as [Key, string, string]] : [])] },
-  { key: "notifications", label: "My notifications", href: "/admin/notifications", tabs: [["notifications", "/admin/notifications", "My notifications"], ...(hasFeature("gifts") ? [["gifts", "/admin/gifts", "Gifts"] as [Key, string, string]] : [])] },
+  {
+    key: "notifications", label: "Notification", href: "/admin/notifications", tabs: [
+      ["notifications", "/admin/notifications", "Alerts settings"],
+      ["audit", "/admin/notifications/audit", "Audit Activity"],
+      ["messages", "/admin/notifications/messages", "Message Activity"],
+      ...(hasFeature("gifts") ? [["gifts", "/admin/gifts", "Gifts"] as [Key, string, string]] : []),
+    ],
+  },
   { key: "settings", label: "Settings", href: "/admin/settings", tabs: [["settings", "/admin/settings", "Settings"], ["privacy", "/admin/privacy", "Data & privacy"]] },
 ];
 

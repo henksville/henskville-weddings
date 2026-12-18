@@ -92,7 +92,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
       )}
 
       {can.viewAudit(me.role) && (
-        <p className="a-note"><Link href="/admin/notifications#audit">See the Audit Activity log</Link> in My notifications.</p>
+        <p className="a-note"><Link href="/admin/notifications/audit">See the Audit Activity log</Link> under Notification.</p>
       )}
     </main>
   );
