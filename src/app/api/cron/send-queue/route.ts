@@ -6,7 +6,8 @@ import { safeEqual } from "@/lib/secure";
 import { DRIP_SIZE } from "@/lib/templates";
 import { demoMode } from "@/lib/demo";
 
-// Called by Vercel Cron every minute (see vercel.json). Vercel sends "Authorization: Bearer <CRON_SECRET>".
+// Called by Vercel Cron every 15 minutes (see vercel.json). Vercel sends "Authorization: Bearer <CRON_SECRET>".
+// Kept above 5 minutes so the database it wakes can scale back to zero between runs.
 // DRIP_SIZE per run, not the full hourly room, so a big batch trickles out steadily instead of bursting.
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
