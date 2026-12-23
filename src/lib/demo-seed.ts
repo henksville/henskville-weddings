@@ -53,7 +53,7 @@ export async function seedDemo(query: Query, variant: "essential" | "signature",
   const signature = variant === "signature";
   const look = signature
     ? { couple: { names: "Kim & Lee", monogram: "K & L", partner1: "Kimberly Okoro", partner2: "Lee Carter", contact: "Kim or Lee" }, smsProgram: "Kim & Lee Wedding Updates",
-        firstEvent: "2027-08-14T14:00:00-04:00", accessEnds: "2027-08-22", when: "August 14–15, 2027", theme: { ...DEFAULT_SETTINGS.theme, preset: "sageBlush", ...THEME_PRESETS.sageBlush } }
+        firstEvent: "2027-08-14T14:00:00-04:00", accessEnds: "2027-08-22", when: "August 14–15, 2027", theme: { ...DEFAULT_SETTINGS.theme, direction: "royalBurgundy" as const, preset: "royalBurgundy", ...THEME_PRESETS.royalBurgundy } }
     : {};
   const photos = demoPhotos(variant);
   const theme = { ...(look.theme ?? DEFAULT_SETTINGS.theme), images: photos.images };
