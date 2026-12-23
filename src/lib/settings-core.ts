@@ -279,10 +279,24 @@ export function themeVars(t: Settings["theme"]): Record<string, string> {
   };
 }
 
+/** How light a #rrggbb colour is (WCAG relative luminance), and the contrast between two of them. */
+const luminance = (h: string) => {
+  const n = parseInt(h.slice(1), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+/** Black and deep gold on ivory: how a dark theme (Black-Tie Noir) looks on paper. */
+const DARK_THEME_ON_PAPER: Colors = { bg: "#f6f1e6", surface: "#eadfc6", accent: "#8a6a2a", primary: "#1b1814", highlight: "#7a5a1e", ink: "#1b1814", muted: "#6b6257", line: "#d9ccb1" };
+
+/** The colours for emails and menu PDFs, which are white pages. A dark theme's pale text would vanish there. */
+export const paperColors = (c: Colors): Colors => (contrast(c.ink, "#ffffff") >= 4.5 ? c : DARK_THEME_ON_PAPER);
+
 /** What the email and text templates need. */
 export const brandOf = (s: Settings): Brand => ({
   names: s.couple.names, monogram: s.couple.monogram, when: s.when, where: s.where, domain: s.domain,
-  adultsOnly: s.adultsOnly, smsProgram: s.smsProgram, colors: s.theme.colors,
+  adultsOnly: s.adultsOnly, smsProgram: s.smsProgram, colors: paperColors(s.theme.colors),
 });
 
 /** Background for a photo slot: the uploaded image, or a soft gradient in the theme colours. */

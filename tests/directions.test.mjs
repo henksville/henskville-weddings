@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { DIRECTIONS, DIRECTION_IDS, DEFAULT_DIRECTION, cleanDirection, directionVars, hasCrest } from "../src/lib/directions.ts";
-import { DEFAULT_SETTINGS, FONT_PAIRS, THEME_PRESETS, cleanSettings, themeVars, withDefaults } from "../src/lib/settings-core.ts";
+import { DEFAULT_SETTINGS, FONT_PAIRS, THEME_PRESETS, brandOf, cleanSettings, paperColors, themeVars, withDefaults } from "../src/lib/settings-core.ts";
 
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
@@ -143,4 +143,17 @@ test("Royal Crest shows the crest and stamps it on opening; no other direction s
   for (const id of DIRECTION_IDS) if (id !== "crest") assert.equal(hasCrest(id), false, id);
   assert.equal(DIRECTIONS.crest.opening, "stamp");
   assert.equal(hasCrest(undefined), false);
+});
+
+test("emails and menu PDFs are readable on white with every palette, and light palettes are used unchanged", () => {
+  const designs = new Set(DIRECTION_IDS.map((id) => DIRECTIONS[id].preset ?? DEFAULT_SETTINGS.theme.preset));
+  for (const [id, p] of Object.entries(THEME_PRESETS)) {
+    const c = paperColors(p.colors);
+    for (const k of ["ink", "muted"]) assert.ok(contrast(c[k], "#ffffff") >= 4.5, `${id}: ${k} on white`);
+    // Headings, links and buttons, for the palettes the designs use.
+    if (designs.has(id)) for (const k of ["highlight", "primary"]) assert.ok(contrast(c[k], "#ffffff") >= 4.5, `${id}: ${k} on white`);
+    if (id !== "noirGold") assert.equal(c, p.colors, id);
+  }
+  const noir = { ...DEFAULT_SETTINGS, theme: { ...DEFAULT_SETTINGS.theme, direction: "noir", colors: THEME_PRESETS.noirGold.colors } };
+  assert.notEqual(brandOf(noir).colors.ink, noir.theme.colors.ink);
 });

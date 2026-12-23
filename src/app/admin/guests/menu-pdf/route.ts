@@ -5,6 +5,7 @@ import { q } from "@/lib/db";
 import { audit, currentAdmin } from "@/lib/auth";
 import { featureMissing } from "@/lib/features";
 import { getSettings } from "@/lib/settings";
+import { paperColors } from "@/lib/settings-core";
 import { TZ } from "@/lib/tz";
 import { buildMenuPdf, type MenuPdfFonts } from "@/lib/menu-pdf";
 import type { MenuChoice } from "@/lib/menu";
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
     choice: r.menu, note: r.guest_note,
   }));
   const generatedAt = new Date().toLocaleString("en-US", { timeZone: TZ, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
-  const c = s.theme.colors;
+  const c = paperColors(s.theme.colors);
   const bytes = await buildMenuPdf(kind, { couple: s.couple.names, when: s.when, menu: s.menu, people, generatedAt }, await loadFonts(),
     { ink: c.ink, soft: c.muted, accent: c.primary, highlight: c.highlight, line: c.line });
   await audit(me, "guests.menu_pdf", { kind, guests: people.length });

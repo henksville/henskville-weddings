@@ -5,6 +5,7 @@ import { audit } from "./auth";
 import { demoMode } from "./demo";
 import { sendEmail } from "./email";
 import { getSettings, siteUrl } from "./settings";
+import { paperColors } from "./settings-core";
 import { noticeEmail, wantsNotice, type NoticeData, type NoticeKind } from "./notify-core";
 
 /**
@@ -21,7 +22,7 @@ export function notifyAdmins(kind: NoticeKind, data: NoticeData, adminPath = "/a
       if (!admins.length) return;
       const st = await getSettings();
       const base = await siteUrl();
-      const brand = { names: st.couple.names, monogram: st.couple.monogram, colors: st.theme.colors };
+      const brand = { names: st.couple.names, monogram: st.couple.monogram, colors: paperColors(st.theme.colors) };
       const mail = noticeEmail(kind, data, brand, { admin: `${base}${adminPath}`, settings: `${base}/admin/notifications` });
       for (const [i, a] of admins.entries()) {
         if (i) await new Promise((r) => setTimeout(r, 600));

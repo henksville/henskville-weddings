@@ -1,6 +1,6 @@
 import "server-only";
 import { getSettings } from "./settings";
-import type { Settings } from "./settings-core";
+import { paperColors, type Settings } from "./settings-core";
 
 type Mail = { to: string; subject: string; text: string; html: string; /** Files to attach; give content_id to show one inline in the html as cid:<content_id>. content is base64. */ attachments?: { filename: string; content: string; content_id?: string }[] };
 
@@ -39,7 +39,7 @@ export async function sendEmail(m: Mail): Promise<string> {
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
 export function frame(s: Settings, title: string, bodyHtml: string): string {
-  const c = s.theme.colors;
+  const c = paperColors(s.theme.colors);
   return `<div style="background:${c.bg};padding:32px 16px;font-family:Georgia,serif;color:${c.ink}">
   <div style="max-width:480px;margin:0 auto;background:#fff;border:1px solid ${c.line};border-top:3px solid ${c.highlight};padding:28px">
     <div style="letter-spacing:.3em;color:${c.accent};text-align:center">${esc(s.couple.monogram)}</div>
@@ -54,12 +54,12 @@ export const loginCodeEmail = (s: Settings, code: string) => ({
   text: `Your sign-in code for the ${s.couple.names} admin panel is ${code}. It expires in 10 minutes. If you did not try to sign in, you can ignore this email.`,
   html: frame(s, "Your sign-in code", `<p style="font-size:34px;letter-spacing:.3em;text-align:center;margin:8px 0 16px"><b>${code}</b></p>
     <p>Enter this code to sign in to the admin panel. It expires in 10 minutes.</p>
-    <p style="color:${s.theme.colors.muted}">If you did not try to sign in, you can ignore this email.</p>`),
+    <p style="color:${paperColors(s.theme.colors).muted}">If you did not try to sign in, you can ignore this email.</p>`),
 });
 
 export const inviteEmail = (s: Settings, url: string, role: string, by: string) => ({
   subject: `You have been added as a wedding website ${role}`,
   text: `${by} added you as ${role} on the ${s.couple.names} wedding website. Sign in at ${url}/admin with this email address. You will set up two-step sign-in the first time.`,
   html: frame(s, "You have been added as an admin", `<p>${esc(by)} added you as <b>${esc(role)}</b> on the ${esc(s.couple.names)} wedding website.</p>
-    <p>Sign in at <a href="${url}/admin" style="color:${s.theme.colors.highlight}">${esc(url.replace(/^https?:\/\//, ""))}/admin</a> with this email address. The first time, you will set up two-step sign-in with an authenticator app.</p>`),
+    <p>Sign in at <a href="${url}/admin" style="color:${paperColors(s.theme.colors).highlight}">${esc(url.replace(/^https?:\/\//, ""))}/admin</a> with this email address. The first time, you will set up two-step sign-in with an authenticator app.</p>`),
 });
