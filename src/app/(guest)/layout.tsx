@@ -13,6 +13,7 @@ import "./guest.css";
 import "./pages.css";
 import "./directions.css";
 import "./royal.css";
+import "./looks.css";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 

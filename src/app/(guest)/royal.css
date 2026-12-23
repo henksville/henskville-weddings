@@ -108,18 +108,20 @@
 }
 
 /* The palace behind the page header, melting into the page colour: its curtains frame the two ends and its chandelier
-   glows faintly behind the menu (header-*.webp, cut from the palace art). Only the Royal designs set these (palaceArt
-   in lib/directions.ts); every other design keeps its plain header. The curtains are only strong in the empty side
+   glows faintly behind the menu (header-*.webp, cut from the palace art). The other designs do the same with
+   their own artwork (palaceArt and lookArt in lib/directions.ts). The curtains are only strong in the empty side
    margins, so the words stay easy to read. */
 .g-top { max-width: var(--d-head-max, 72rem); z-index: var(--d-head-z, auto); --side: max(var(--d-head-side, 1.25rem), 50% - 34.75rem); padding: var(--d-head-pad, 1.1rem) var(--side); }
-.g-top::before { content: ""; display: var(--d-head-show, none); position: absolute; inset: 0; z-index: -1; pointer-events: none; --h: clamp(95px, 15vw, 300px); background: var(--d-head-art, none); background-position: left top, right top, center top, center; background-size: auto var(--h), auto var(--h), auto calc(var(--h) * .85), auto; background-repeat: no-repeat; filter: saturate(1.35) brightness(1.12); -webkit-mask: linear-gradient(90deg, #000, rgb(0 0 0 / .85) calc(var(--side) * .7), rgb(0 0 0 / .34) calc(var(--side) * 1.1), rgb(0 0 0 / .34) calc(100% - var(--side) * 1.1), rgb(0 0 0 / .85) calc(100% - var(--side) * .7), #000), linear-gradient(#000 50%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.g-top::before { content: ""; display: var(--d-head-show, none); position: absolute; inset: 0; z-index: -1; pointer-events: none; --h: clamp(95px, 15vw, 300px); background: var(--d-head-art, none); background-position: left top, right top, center top, center; background-size: auto var(--h), auto var(--h), auto calc(var(--h) * .85), auto; background-repeat: no-repeat; filter: var(--d-head-filter, saturate(1.35) brightness(1.12)); -webkit-mask: linear-gradient(90deg, #000, rgb(0 0 0 / .85) calc(var(--side) * .7), rgb(0 0 0 / .34) calc(var(--side) * 1.1), rgb(0 0 0 / .34) calc(100% - var(--side) * 1.1), rgb(0 0 0 / .85) calc(100% - var(--side) * .7), #000), linear-gradient(#000 50%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .g-top .g-mono { color: var(--d-mono, var(--c-accent)); }
+/* A soft clearing in the flowers, so the initials and Sign out stay easy to read */
+.g-top :is(.g-mono, .g-link) { background: var(--d-head-clear, none); box-shadow: 0 0 12px 9px var(--d-head-clear, transparent); border-radius: 99px; }
 .g-top .g-nav-links a { color: var(--d-nav, var(--c-muted)); }
 
 /* The rest of the palace, faint behind every plain page area: pillars and flowers down the sides, the fountain in the
    middle (scene-*.webp). It stays put while the page scrolls over it; photos, cards and dark panels cover it. */
-.g-shell::before { content: ""; display: var(--d-scene-show, none); position: fixed; inset: 0; z-index: -1; pointer-events: none; --s: min(84vh, 105vw); opacity: .25; background: var(--d-scene-art, none); background-position: left bottom, right bottom, center bottom; background-size: auto var(--s), auto var(--s), auto calc(var(--s) * .3265); background-repeat: no-repeat; }
+.g-shell::before { content: ""; display: var(--d-scene-show, none); position: fixed; inset: 0; z-index: -1; pointer-events: none; --s: min(84vh, 105vw); opacity: var(--d-scene-o, .25); background: var(--d-scene-art, none); background-position: left bottom, right bottom, center bottom; background-size: auto var(--s), auto var(--s), auto calc(var(--s) * var(--d-scene-mid, .3265)); background-repeat: no-repeat; }
 .g-band:not(.g-dark) { background: var(--d-scene-band, var(--c-surface)); }
 .g-event.trad .eyebrow { color: var(--d-dark-label, var(--c-highlight)); }
-@media (max-width: 760px) { .g-shell::before { opacity: .17; } }
+@media (max-width: 760px) { .g-shell::before { opacity: calc(var(--d-scene-o, .25) * .68); } }
 @media print { .g-shell::before, .g-top::before { display: none; } }

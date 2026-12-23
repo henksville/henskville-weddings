@@ -38,7 +38,7 @@
 .g-hero-text { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 3rem 1.5rem; }
 .g-hero-text h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); margin: .2rem 0; }
 .g-hero-text .eyebrow, .g-hero-text .g-date { color: var(--c-light-text); }
-.g-hero-text .g-btn { margin-top: 1.6rem; background: transparent; border-color: var(--c-on-dark); }
+.g-hero-text .g-btn { margin-top: 1.6rem; background: transparent; color: var(--c-on-dark); border-color: var(--c-on-dark); }
 .g-hero-text .g-btn:hover { background: var(--c-bg); color: var(--c-ink); }
 /* The phone layout below, and the full-bleed home layout (Admin › Settings) at every width. */
 @media (max-width: 860px) {
@@ -126,7 +126,7 @@
 .g-amounts button.on { background: var(--c-highlight); border-color: var(--c-highlight); color: var(--c-bg); }
 .g-preview { position: sticky; top: 0; z-index: 80; background: #2a2521; color: #f5f1e8; display: flex; gap: 1rem; align-items: center; justify-content: center; flex-wrap: wrap; padding: .55rem 1rem; font-size: .95rem; text-align: center; }
 .g-preview button { background: #f5f1e8; color: #2a2521; border: 0; padding: .35rem .9rem; font: inherit; font-size: .85rem; cursor: pointer; }
-.g-shell:has(.g-preview) .env-wrap { top: 2.6rem; }
+.g-shell:has(.g-preview) :is(.env-wrap, .lk-wrap, .ry-wrap) { top: 2.6rem; }
 .g-upload { text-align: left; }
 .g-drop { display: flex; flex-direction: column; align-items: center; gap: .3rem; border: 2px dashed var(--c-line); padding: 1.6rem 1rem; text-align: center; cursor: pointer; background: #fbf9f4; margin-bottom: .8rem; }
 .g-drop input { max-width: 100%; }

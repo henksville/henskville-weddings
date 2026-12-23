@@ -79,7 +79,8 @@ test("theme images must be our own uploads", () => {
 
 test("theme presets produce CSS variables for every colour and font", () => {
   for (const p of Object.values(THEME_PRESETS)) {
-    const v = themeVars({ ...p, preset: "", images: DEFAULT_SETTINGS.theme.images });
+    // The design direction adds its own --d-* settings (tests/directions.test.mjs); this is about colours and fonts.
+    const v = Object.fromEntries(Object.entries(themeVars({ ...p, preset: "", images: DEFAULT_SETTINGS.theme.images })).filter(([k]) => !k.startsWith("--d-")));
     assert.equal(Object.keys(v).length, 11);
     assert.ok(Object.values(v).every((x) => /^(#[0-9a-f]{6}|var\(--f-[a-z]+\))$/.test(x)), JSON.stringify(v));
   }

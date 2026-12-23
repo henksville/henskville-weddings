@@ -7,11 +7,10 @@ import { DEFAULT_SETTINGS, FONT_PAIRS, THEME_PRESETS, cleanSettings, themeVars, 
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-test("Classic is the default and changes nothing", () => {
+test("Classic is the default, and adds only its artwork, so its shapes and fonts stay the defaults", () => {
   assert.equal(DEFAULT_DIRECTION, "classic");
-  assert.deepEqual(directionVars("classic"), {});
+  for (const k of Object.keys(directionVars("classic"))) assert.match(k, /^--d-(head|scene|nav|mono|dark-label)/, k);
   assert.equal(DEFAULT_SETTINGS.theme.direction, "classic");
-  assert.equal(Object.keys(themeVars(DEFAULT_SETTINGS.theme)).filter((k) => k.startsWith("--d-")).length, 0);
 });
 
 test("an unknown or missing direction becomes Classic", () => {
@@ -69,7 +68,8 @@ test("Heritage writes its pattern band, and a couple's own tile replaces the bui
   assert.match(v["--d-pattern"], /^repeating-linear-gradient/);
   const own = themeVars({ ...DEFAULT_SETTINGS.theme, direction: "heritage", images: { ...DEFAULT_SETTINGS.theme.images, pattern: "/files/content/tile.png" } });
   assert.match(own["--d-pattern"], /^url\("\/files\/content\/tile\.png"\)/);
-  assert.match(own["--d-pattern-lg"], /^url\("\/files\/content\/tile\.png"\)/);
+  assert.match(own["--d-cloth"], /^url\("\/files\/content\/tile\.png"\)/);
+  assert.equal(v["--d-cloth"], undefined);
   // The tile never leaks into other directions.
   const other = themeVars({ ...DEFAULT_SETTINGS.theme, direction: "coastal", images: { ...DEFAULT_SETTINGS.theme.images, pattern: "/files/content/tile.png" } });
   assert.equal(other["--d-pattern"], undefined);
@@ -128,6 +128,14 @@ test("the three royal directions each have their own palette, opening and artwor
     assert.ok(existsSync(new URL(`../public/royal/palace-${id.slice(5).toLowerCase()}.webp`, import.meta.url)), id);
   }
   assert.ok(existsSync(new URL("../public/royal/seal-gold.webp", import.meta.url)));
+});
+
+test("the eight illustrated designs each have all their own artwork", () => {
+  for (const id of DIRECTION_IDS.filter((id) => !id.startsWith("royal"))) {
+    const covers = id === "classic" ? ["front", "flap"] : id === "garden" || id === "boho" ? ["cover", "frame"] : ["cover"];
+    for (const part of ["scene", "head-left", "head-right", "side-left", "side-right", "middle", ...covers]) assert.ok(existsSync(new URL(`../public/looks/${id}/${part}.webp`, import.meta.url)), `${id}/${part}`);
+    assert.match(directionVars(id)["--d-scene-art"], new RegExp(`/looks/${id}/`));
+  }
 });
 
 test("Royal Crest shows the crest and stamps it on opening; no other direction shows a crest", () => {

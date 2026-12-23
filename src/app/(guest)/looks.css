@@ -1,0 +1,99 @@
+/* The openings of the eight illustrated designs (welcome/look.tsx). Sizes inside the card are in cqw (1% of the card's
+   width), so the whole scene scales together on every phone. The colours belong to the artwork in public/looks. */
+.lk-wrap { position: fixed; inset: 0; z-index: 50; overflow: auto; display: flex; padding: 1rem; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--out) 72%, black), color-mix(in srgb, var(--out) 36%, black)); --c-on-dark: #fbf6ea; }
+.lk-stage { margin: auto; text-align: center; }
+.lk-frame { position: relative; container-type: inline-size; width: max(240px, min(92vw, 440px, (100dvh - 7rem) * 2 / 3)); aspect-ratio: 2 / 3; margin: 0 auto; border-radius: 8px; overflow: hidden; isolation: isolate; background: var(--paper); box-shadow: 0 24px 55px -18px rgba(0, 0, 0, .7); }
+.lk-scene { position: absolute; inset: 0; background: var(--scene) center / 100% 100%; }
+
+/* One block per design: its artwork, colours, where the words sit (left/right, top, height) and its initials */
+.is-envelope { --scene: url("/looks/classic/scene.webp"); --cover: none; --out: #5c1f26; --paper: #efe9da; --name: #5c1f26; --amp: #8a6a35; --ink: #463b33; --line: #a88b5a; --btn: #5c1f26; --btn-ink: #fbf6ea; --btn-r: 0; --side: 22%; --top: 15%; --tall: 55%; --at: 51%; --ini: #e2b3ae; --ini-size: 7.2cqw; --ini-shade: 0 1px 1px #2b060acc; }
+.is-wave { --scene: url("/looks/coastal/scene.webp"); --cover: url("/looks/coastal/cover.webp"); --out: #2a6f82; --paper: #a9dbe6; --name: #a34a32; --amp: #2a6f82; --ink: #264a55; --line: #5d9dad; --btn: #2a6f82; --btn-ink: #fff; --btn-r: 99px; --size: 12.5cqw; --side: 20%; --top: 15%; --tall: 50%; --at: 46.1%; --ini: #2a6f82; --ini-size: 10cqw; }
+.is-split { --scene: url("/looks/garden/scene.webp"); --cover: url("/looks/garden/cover.webp"); --wall: url("/looks/garden/frame.webp"); --out: #4b5b41; --paper: #64795b; --name: #8a3f57; --amp: #5d6e52; --ink: #34452e; --line: #7a9269; --btn: #55664a; --btn-ink: #fff; --btn-r: 99px; --size: 12.5cqw; --side: 22%; --top: 19%; --tall: 50%; --at: 50.8%; --ini: #fff4cf; --ini-size: 7.8cqw; --ini-shade: 0 1px 3px #000, 0 0 6px #0008; --door-top: 7.17%; --door-foot: 4.5%; --door-side: 14.5%; --door-arch: 31.25cqw; }
+.is-rise { --scene: url("/looks/romantic/scene.webp"); --cover: url("/looks/romantic/cover.webp"); --out: #8b3f4e; --paper: #d79c9a; --name: #9a4f5d; --amp: #a9606b; --ink: #5d383f; --line: #c98d93; --btn: #9a4f5d; --btn-ink: #fff; --btn-r: 99px; --size: 14cqw; --side: 20%; --top: 20%; --tall: 52%; --at: 46%; --ini: #7d3342; --ini-size: 6.2cqw; }
+.is-arch { --scene: url("/looks/boho/scene.webp"); --cover: url("/looks/boho/cover.webp"); --wall: url("/looks/boho/frame.webp"); --out: #8f4229; --paper: #d9a47d; --name: #8f4229; --amp: #9a5a34; --ink: #553525; --line: #c4825a; --btn: #8f4229; --btn-ink: #fff6ea; --btn-r: 14px; --side: 21%; --top: 26%; --tall: 48%; --at: 49.4%; --ini: #fdeedb; --ini-size: 10cqw; --ini-shade: 0 1px 2px #5a260fcc; --door-top: 13.33%; --door-foot: 7.83%; --door-side: 18.25%; --door-arch: 31.87cqw; }
+.is-curtain { --scene: url("/looks/noir/scene.webp"); --cover: url("/looks/noir/cover.webp"); --out: #241f15; --paper: #0d0b08; --name: #dfbf78; --amp: #dfbf78; --ink: #efe4cb; --line: #c9a45c; --btn: #c9a45c; --btn-ink: #17130b; --btn-r: 0; --size: 10.5cqw; --weight: 400; --side: 19%; --top: 17%; --tall: 50%; --at: 45.9%; --ini: #e6c67d; --ini-size: 13cqw; --glow: #ffe2a055; }
+.is-band { --scene: url("/looks/heritage/scene.webp"); --cover: url("/looks/heritage/cover.webp"); --out: #5a1a12; --paper: #7a2a1c; --name: #8c2a1e; --amp: #1f5c46; --ink: #4c3018; --line: #b17c15; --btn: #1f5c46; --btn-ink: #fff8e4; --btn-r: 4px; --size: 10.5cqw; --side: 17%; --top: 19%; --tall: 48%; --at: 43%; --ini: #6b1a10; --ini-size: 12cqw; --ini-shade: 0 1px 0 #fff3b8aa; }
+.is-stamp { --scene: url("/looks/crest/scene.webp"); --cover: url("/looks/crest/cover.webp"); --out: #1d2a4d; --paper: #0c1734; --name: #1d2a4d; --amp: #8c6a24; --ink: #333c55; --line: #b8923f; --btn: #1d2a4d; --btn-ink: #f7e9c4; --btn-r: 0; --size: 10.5cqw; --side: 20%; --top: 25%; --tall: 47%; --at: 46.7%; --ini: #e8c56f; --ini-size: 12cqw; }
+
+/* The invitation, in the clear middle of the scene */
+.lk-card { position: absolute; z-index: 1; left: var(--side); right: var(--side); top: var(--top); height: var(--tall); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2cqw; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .8s ease 1s, transform .8s ease 1s, visibility 0s 1s; }
+.open .lk-card { opacity: 1; visibility: visible; transform: none; }
+.lk-card p { margin: 0; }
+.lk-small { font-family: var(--font-serif), serif; font-size: 3.9cqw; line-height: 1.3; color: var(--ink); white-space: nowrap; }
+.lk-names { width: 100%; font-family: var(--d-h-font, var(--font-display), serif); font-weight: var(--weight, 500); font-size: var(--size, 11.5cqw); line-height: 1.04; color: var(--name); text-transform: var(--d-h-case, none); white-space: nowrap; }
+.lk-names span { display: block; }
+.lk-names .amp { font-family: var(--font-script), cursive; font-size: .74em; line-height: 1; color: var(--amp); text-transform: none; }
+.lk-names .whole { white-space: normal; text-wrap: balance; font-size: .85em; line-height: 1.12; }
+.lk-rule { flex: none; width: 30cqw; height: 4cqw; display: flex; align-items: center; justify-content: center; background: linear-gradient(var(--line), var(--line)) left / 40% 1px no-repeat, linear-gradient(var(--line), var(--line)) right / 40% 1px no-repeat; }
+.lk-rule i { width: 1.9cqw; height: 1.9cqw; background: var(--line); transform: rotate(var(--d-mark-rotate, 45deg)); border-radius: var(--d-mark-radius, 0); }
+.lk-when, .lk-where { font-family: var(--font-serif), serif; font-size: 4.3cqw; line-height: 1.3; color: var(--ink); text-wrap: balance; }
+.lk-enter { flex: none; margin-top: 1.4cqw; padding: 3cqw 6cqw; border: 0; border-radius: var(--btn-r); background: var(--btn); color: var(--btn-ink); font-family: var(--font-serif), serif; font-size: 3.9cqw; line-height: 1.1; white-space: nowrap; cursor: pointer; }
+.lk-enter:hover { filter: brightness(1.12); }
+.lk-actions { margin-top: 1rem; opacity: 0; visibility: hidden; transition: opacity .8s 1.6s, visibility 0s 1.6s; }
+.open .lk-actions { opacity: 1; visibility: visible; }
+
+/* The closed cover: one big button */
+.lk-cover { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.open .lk-cover { pointer-events: none; }
+.lk-cover:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+.lk-parts, .lk-part { position: absolute; inset: 0; display: block; }
+.lk-parts { perspective: 250cqw; }
+.lk-part { background: var(--cover) center / 100% 100%; transition: transform 1.4s cubic-bezier(.6, 0, .25, 1), opacity .6s; }
+.lk-mono { position: absolute; z-index: 4; left: 50%; top: var(--at); transform: translate(-50%, -50%); font: 400 calc(var(--ini-size) * var(--fit, 1)) / 1.2 var(--font-script), cursive; color: var(--ini); text-shadow: var(--ini-shade, none); white-space: nowrap; pointer-events: none; transition: opacity .25s; }
+.lk-tap { position: absolute; z-index: 5; left: 50%; bottom: 4.5%; transform: translateX(-50%); padding: .6rem 1rem; border-radius: 99px; background: #fffdf8; color: #26201a; font-family: var(--font-serif), serif; font-size: 1rem; line-height: 1; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); transition: opacity .2s; }
+/* This script font leans right, so its initials are nudged back to the centre of the seal */
+:is(.is-envelope, .is-band, .is-stamp) .lk-mono { text-indent: -.22em; }
+.open .lk-mono, .open .lk-tap { opacity: 0; }
+.lk-glow { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 46%, var(--glow, #fff8df), transparent 62%); }
+.open .lk-glow { animation: lk-glow 1.9s ease-out; }
+
+/* Classic: the sealed flap lifts and the envelope slides away */
+.lk-part.front { background-image: url("/looks/classic/front.webp"); }
+.lk-part.flap { background-image: url("/looks/classic/flap.webp"); transform-origin: 50% 0; }
+.open .lk-part.flap { transform: rotateX(178deg); }
+.open .lk-part.front { transform: translateY(104%); transition-delay: .75s; }
+
+/* Coastal: the tide draws back down the beach behind a line of foam */
+.lk-part.tide, .lk-part.foam { top: -3%; transition-duration: 2.4s; --edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 660' preserveAspectRatio='none'%3E%3Cpath d='M0 14Q50-8 100 12T200 12 300 12 400 10V660H0Z'/%3E%3C/svg%3E"); -webkit-mask: var(--edge) 0 0 / 100% 112% no-repeat; mask: var(--edge) 0 0 / 100% 112% no-repeat; }
+.lk-part.foam { top: -5%; background: #fff; opacity: .9; }
+.open .lk-part.tide, .open .lk-part.foam { transform: translateY(110%); }
+
+/* Garden and Boho: doors swing open inside their own archway, then the guest walks through */
+.is-split .lk-parts, .is-arch .lk-parts { transform-origin: 50% 55%; transition: transform 1.5s cubic-bezier(.6, 0, .3, 1), opacity .7s; }
+.is-split.open .lk-parts, .is-arch.open .lk-parts { transform: scale(1.75); opacity: 0; transition-delay: .75s, 1.35s; }
+.lk-part.wall { background-image: var(--wall); }
+.lk-part.leaf.l { clip-path: inset(var(--door-top) 50% var(--door-foot) var(--door-side) round 100% 0 0 0 / var(--door-arch) 0 0 0); transform-origin: var(--door-side) 50%; }
+.lk-part.leaf.r { clip-path: inset(var(--door-top) var(--door-side) var(--door-foot) 50% round 0 100% 0 0 / 0 var(--door-arch) 0 0); transform-origin: calc(100% - var(--door-side)) 50%; }
+.open .lk-part.leaf.l { transform: rotateY(-102deg); }
+.open .lk-part.leaf.r { transform: rotateY(102deg); }
+
+/* Romantic: satin curtains gather to each side. Noir: lift doors slide apart. */
+.lk-part.half.l { clip-path: inset(0 50% 0 0); transform-origin: 0 0; }
+.lk-part.half.r { clip-path: inset(0 0 0 50%); transform-origin: 100% 0; }
+.is-rise .lk-part.half { transition-duration: 1.8s, .5s; }
+.is-rise.open .lk-part.half.l { transform: translateX(-14%) scaleX(.1) skewX(3deg); opacity: 0; transition-delay: 0s, 1.25s; }
+.is-rise.open .lk-part.half.r { transform: translateX(14%) scaleX(.1) skewX(-3deg); opacity: 0; transition-delay: 0s, 1.25s; }
+.is-curtain.open .lk-part.half.l { transform: translateX(-51%); }
+.is-curtain.open .lk-part.half.r { transform: translateX(51%); }
+
+/* Heritage: the cloth sweeps up and away. A couple's own motif tile (Settings) becomes the cloth, with a brass disc. */
+.lk-part.cloth { background: var(--d-cloth, var(--cover) center / 100% 100%); transform-origin: 50% 0; transition: transform 1.7s cubic-bezier(.65, 0, .3, 1); }
+.open .lk-part.cloth { transform: translateY(-114%) scaleY(1.06) rotate(-1.5deg); }
+.is-band .lk-mono { width: 40cqw; height: 40cqw; display: grid; place-items: center; border-radius: 50%; background: var(--d-cloth-disc, none); }
+
+/* Crest: the medallion is pressed in gold, then the cover opens like a book */
+.lk-part.book { transform-origin: 0 50%; transition-duration: 1.7s; }
+.open .lk-part.book { transform: rotateY(-112deg); transition-delay: .5s; }
+.lk-part.press { inset: auto; left: 25%; top: calc(var(--at) - 25cqw); width: 50cqw; height: 50cqw; border-radius: 50%; background: radial-gradient(circle, #ffe9ab 0, #e9bd5a66 45%, #e9bd5a00 70%); opacity: 0; }
+.open .lk-part.press { animation: lk-press .75s ease-out; }
+
+/* Romantic: drifting petals */
+.lk-petals { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.lk-petals i { position: absolute; top: -4%; left: var(--x); width: 2.3cqw; height: 1.8cqw; border-radius: 80% 10% 70% 30%; background: #c98d93; opacity: 0; }
+.open .lk-petals i { animation: ry-petal var(--t) linear var(--d) infinite; }
+
+@keyframes lk-glow { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes lk-press { 0% { opacity: 0; transform: scale(1.7); } 45% { opacity: 1; transform: scale(.95); } 100% { opacity: 0; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .lk-wrap *, .lk-wrap.open * { transition: none !important; animation: none !important; }
+}

@@ -1,7 +1,7 @@
 // The couple's monogram inside a crest (Royal Crest design direction). Colours come from the theme.
 export function Crest({ monogram, size = 64 }: { monogram: string; size?: number }) {
   const text = monogram.replace(/\s+/g, "");
-  const fs = text.length <= 3 ? 24 : text.length <= 5 ? 19 : 14;
+  const fs = text.length <= 3 ? 24 : text.length <= 4 ? 18 : 13;
   return (
     <svg className="g-crest" viewBox="0 0 70 84" width={size} height={size * 1.2} role="img" aria-label={`Crest of ${monogram}`}>
       <path d="M35 3 L65 12 V42 C65 62 50 75 35 81 C20 75 5 62 5 42 V12 Z" fill="var(--c-primary)" stroke="var(--c-accent)" strokeWidth="3" />

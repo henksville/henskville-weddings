@@ -2,8 +2,8 @@
 // frames, the divider between sections, the spacing of capital labels and the weight of headings. It sits under the
 // client's own colours, fonts and photos, which still apply on top. Pure and client-safe.
 //
-// Classic is today's design and uses the defaults in globals.css, so it needs no overrides. Every other direction is
-// a short list of --d-* CSS variables that globals.css, guest.css and pages.css read.
+// Classic uses the default shapes in globals.css, so it only adds its artwork. Every other direction is a short list of
+// --d-* CSS variables that globals.css, guest.css, pages.css and royal.css read.
 
 /** An inline wave used as a divider mask (colour comes from the element, the shape from the mask). */
 const wave = (h: number, amp: number, len: number) => {
@@ -34,6 +34,26 @@ const palaceArt = (art: "burgundy" | "purple" | "emerald") => ({
   "--d-scene-band": "color-mix(in srgb, var(--c-surface) 50%, transparent)", // lets the palace show through tinted sections
 });
 
+/** The other designs' artwork, used the same way: top corners in the header, sides and centrepiece behind the page. */
+const lookArt = (id: "classic" | "coastal" | "garden" | "romantic" | "boho" | "noir" | "heritage" | "crest", opacity = ".32") => ({
+  "--d-head-art": `url("/looks/${id}/head-left.webp"), url("/looks/${id}/head-right.webp")`,
+  "--d-head-show": "block",
+  "--d-head-filter": "none",
+  "--d-head-clear": "color-mix(in srgb, var(--c-bg) 76%, transparent)",
+  "--d-head-z": "40",
+  "--d-head-pad": "clamp(1.3rem, 3.2vw, 3rem)",
+  "--d-head-side": "max(2.6rem, 8vw)",
+  "--d-head-max": "none",
+  "--d-nav": "var(--c-ink)",
+  "--d-mono": "var(--c-highlight)",
+  "--d-dark-label": "var(--c-light-text)",
+  "--d-scene-show": "block",
+  "--d-scene-art": ["side-left", "side-right", "middle"].map((part) => `url("/looks/${id}/${part}.webp")`).join(", "),
+  "--d-scene-o": opacity,
+  "--d-scene-mid": id === "noir" ? ".3" : ".222", // the centrepiece's height as a share of the sides'
+  "--d-scene-band": "color-mix(in srgb, var(--c-surface) 50%, transparent)",
+});
+
 export type Direction = {
   label: string;
   /** One sentence for the picker. */
@@ -51,16 +71,17 @@ export type Direction = {
 export const DIRECTIONS = {
   classic: {
     label: "Classic Envelope",
-    about: "Formal and traditional: centered layout, square corners, a small diamond divider and the wax-seal envelope.",
+    about: "Formal and traditional: an ivory salon with silk swags, candlelight and merlot roses. Centered layout, square corners and a small diamond divider. Opens with a wax-sealed envelope.",
     opening: "envelope",
-    vars: {},
+    vars: { ...lookArt("classic") },
   },
   coastal: {
     label: "Coastal Destination",
-    about: "Airy and light, for beach and destination weddings: soft rounded corners, a wave divider and gentle shadows. Opens with a slow wave wash.",
+    about: "Airy and light, for beach and destination weddings: a linen-draped arbour with orchids, coral and pearl shells, soft rounded corners and a wave divider. Opens as the tide draws back.",
     preset: "seaGlass",
     opening: "wave",
     vars: {
+      ...lookArt("coastal"),
       "--d-radius": "10px",
       "--d-btn-radius": "999px",
       "--d-pic-radius": "10px",
@@ -79,11 +100,12 @@ export const DIRECTIONS = {
   },
   crest: {
     label: "Royal Crest",
-    about: "For formal ceremonies, church and traditional weddings: the couple's monogram in a crest on the entry and home pages, double gold borders, flourish dividers and classic capitals. Opens with the crest stamped in gold.",
+    about: "For formal ceremonies, church and traditional weddings: a cathedral arch with navy banners, lilies and gold laurel, the couple's monogram in a crest, double gold borders and classic capitals. The crest is pressed in gold and the cover opens like a book.",
     preset: "royalNavy",
     opening: "stamp",
     crest: true,
     vars: {
+      ...lookArt("crest"),
       "--d-h-case": "uppercase",
       "--d-h-track": ".06em",
       "--d-h-scale": ".85",
@@ -98,10 +120,11 @@ export const DIRECTIONS = {
   },
   noir: {
     label: "Black-Tie Noir",
-    about: "For evening, formal and luxury weddings: a dark page with gold hairlines, capital letters, double-line frames and an art-deco divider. Opens with a gold curtain.",
+    about: "For evening, formal and luxury weddings: a 1920s ballroom after dark with crystal sconces and a champagne tower, gold hairlines, capital letters and double-line frames. Opens with black and gold lift doors.",
     preset: "noirGold",
     opening: "curtain",
     vars: {
+      ...lookArt("noir", ".5"),
       "--d-h-case": "uppercase",
       "--d-h-track": ".08em",
       "--d-h-scale": ".8",
@@ -128,10 +151,11 @@ export const DIRECTIONS = {
   },
   boho: {
     label: "Boho Earth",
-    about: "For desert, rustic and relaxed celebrations: arch-shaped photo frames, wavy dividers, warm cream and terracotta with a soft paper grain. Opens with a sliding arch.",
+    about: "For desert, rustic and relaxed celebrations: a sunlit clay arch with pampas grass, macramé and candles, arch-shaped photo frames, wavy dividers and a soft paper grain. Opens with carved sunburst doors.",
     preset: "desertClay",
     opening: "arch",
     vars: {
+      ...lookArt("boho"),
       "--d-radius": "14px",
       "--d-btn-radius": "14px",
       "--d-pic-radius": "999px 999px 14px 14px",
@@ -149,10 +173,11 @@ export const DIRECTIONS = {
   },
   romantic: {
     label: "Romantic Script",
-    about: "Soft, classic romance in blush and rose: large script headings, pill buttons, rounded cards with soft shadows and small flower marks. Opens with a gentle fade-and-rise and drifting petals.",
+    about: "Soft, classic romance in blush and rose: tulle, pearl strands and garden roses, large script headings, pill buttons and rounded cards. Satin curtains draw aside to drifting petals.",
     preset: "roseBlush",
     opening: "rise",
     vars: {
+      ...lookArt("romantic"),
       "--d-radius": "16px",
       "--d-btn-radius": "999px",
       "--d-pic-radius": "16px",
@@ -172,10 +197,11 @@ export const DIRECTIONS = {
   },
   garden: {
     label: "Garden Botanical",
-    about: "For outdoor, garden and spring weddings: arch-shaped photo frames, a leaf divider, italic headings and soft rounded cards. Opens with a seal that splits in two.",
+    about: "For outdoor, garden and spring weddings: a misty glasshouse with wisteria, foxgloves and ferns, arch-shaped photo frames, a leaf divider and italic headings. Opens with the glasshouse doors.",
     preset: "gardenSage",
     opening: "split",
     vars: {
+      ...lookArt("garden"),
       "--d-radius": "18px",
       "--d-btn-radius": "999px",
       "--d-pic-radius": "999px 999px 16px 16px",
@@ -192,10 +218,11 @@ export const DIRECTIONS = {
   },
   heritage: {
     label: "Heritage Pattern",
-    about: "For cultural and multi-day weddings: a woven-style pattern band across the top and in the dividers, deep jewel colours, strong capitals. A tile of the couple's own motif can replace the pattern.",
+    about: "For cultural and multi-day weddings: handwoven cloth, carved wood, brass and coral beads, with a woven-style pattern band, deep jewel colours and strong capitals. The cloth sweeps up to open. A tile of the couple's own motif can replace the pattern and the opening cloth.",
     preset: "jewelGold",
     opening: "band",
     vars: {
+      ...lookArt("heritage"),
       "--d-h-case": "uppercase",
       "--d-h-track": ".06em",
       "--d-h-scale": ".84",
@@ -208,7 +235,6 @@ export const DIRECTIONS = {
       "--d-line-bg": "var(--d-pattern)",
       "--d-mark-size": "10px",
       "--d-pattern": "repeating-linear-gradient(135deg, var(--c-highlight) 0 6px, var(--c-accent) 6px 12px, var(--c-primary) 12px 18px)",
-      "--d-pattern-lg": "repeating-linear-gradient(135deg, var(--c-highlight) 0 22px, var(--c-accent) 22px 44px, var(--c-primary) 44px 66px)",
     },
   },
   royalBurgundy: {
@@ -296,14 +322,15 @@ export const cleanDirection = (v: unknown, fallback: DirectionId = DEFAULT_DIREC
   typeof v === "string" && (DIRECTION_IDS as string[]).includes(v) ? (v as DirectionId) : fallback;
 
 /**
- * The CSS variables to write for a direction. Classic writes none, so it looks exactly as it always has.
+ * The CSS variables to write for a direction.
  * `pattern` is the URL of the couple's own motif tile (Heritage only): it replaces the built-in pattern.
  */
 export function directionVars(id: DirectionId | undefined, pattern = ""): Record<string, string> {
   const vars = { ...(DIRECTIONS[cleanDirection(id)].vars as Record<string, string>) };
   if (pattern && "--d-pattern" in vars) {
     vars["--d-pattern"] = `url("${pattern}") repeat-x left center / auto 100%`;
-    vars["--d-pattern-lg"] = `url("${pattern}") repeat left center / auto 100%`;
+    vars["--d-cloth"] = `url("${pattern}") repeat center / auto 22%`;
+    vars["--d-cloth-disc"] = "radial-gradient(circle, #f1d489, #b8872c 68%, #7d5614 70%, #c9973a)";
   }
   return vars;
 }
