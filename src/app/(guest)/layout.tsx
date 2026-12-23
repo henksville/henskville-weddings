@@ -12,6 +12,7 @@ import { GuestNav } from "./ui";
 import "./guest.css";
 import "./pages.css";
 import "./directions.css";
+import "./royal.css";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 

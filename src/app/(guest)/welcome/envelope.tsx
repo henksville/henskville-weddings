@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { Direction } from "@/lib/directions";
 import { Crest } from "../crest";
+import { Royal } from "./royal";
 
-export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: "envelope" | "wave" | "band" | "split" | "rise" | "arch" | "curtain" | "stamp" }) {
+export function Envelope({ names, monogram, when, where, video: src, opening = "envelope" }: { names: string; monogram: string; when: string; where: string; video: string; opening?: Direction["opening"] }) {
   const [open, setOpen] = useState(false);
   const [video, setVideo] = useState(false);
   const vid = useRef<HTMLVideoElement>(null);
@@ -26,6 +28,19 @@ export function Envelope({ names, monogram, when, where, video: src, opening = "
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, [names]);
+
+  if (opening === "ribbon" || opening === "drapes" || opening === "doors") {
+    return (
+      <Royal opening={opening} names={names} monogram={monogram} when={when} where={where} namesRef={namesRef} onWatch={src ? play : undefined} onEnter={() => router.push("/home")}>
+        {video && (
+          <div className="vid" role="dialog" aria-label="Save the date video">
+            <button className="vid-close" onClick={close} aria-label="Close video">&times;</button>
+            <video ref={vid} src={src} controls playsInline />
+          </div>
+        )}
+      </Royal>
+    );
+  }
 
   if (opening === "stamp") {
     return (

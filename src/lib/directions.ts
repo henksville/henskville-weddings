@@ -25,7 +25,7 @@ export type Direction = {
   /** The ready-made palette that suits it (the studio can still choose any colours). */
   preset?: string;
   /** How the guest enters the site after the password page. */
-  opening: "envelope" | "wave" | "band" | "split" | "rise" | "arch" | "curtain" | "stamp";
+  opening: "envelope" | "wave" | "band" | "split" | "rise" | "arch" | "curtain" | "stamp" | "ribbon" | "drapes" | "doors";
   /** Show the couple's monogram in a crest on the entry and home pages. */
   crest?: boolean;
   /** CSS variables this direction sets. Anything it leaves out keeps the Classic default. */
@@ -193,6 +193,78 @@ export const DIRECTIONS = {
       "--d-mark-size": "10px",
       "--d-pattern": "repeating-linear-gradient(135deg, var(--c-highlight) 0 6px, var(--c-accent) 6px 12px, var(--c-primary) 12px 18px)",
       "--d-pattern-lg": "repeating-linear-gradient(135deg, var(--c-highlight) 0 22px, var(--c-accent) 22px 44px, var(--c-primary) 44px 66px)",
+    },
+  },
+  royalBurgundy: {
+    label: "Royal Burgundy & Gold",
+    about: "For grand, formal weddings: a burgundy envelope tied with a gold ribbon. The seal cracks, the ribbon falls away and the envelope opens in a burst of light onto an illustrated palace. Roman capitals, double gold lines and rounded buttons throughout.",
+    preset: "royalBurgundy",
+    opening: "ribbon",
+    vars: {
+      "--d-h-case": "uppercase",
+      "--d-h-track": ".05em",
+      "--d-h-scale": ".82",
+      "--d-h2-scale": ".9",
+      "--d-track": ".8",
+      "--d-btn-radius": "999px",
+      "--d-card-top": "3px double var(--c-accent)",
+      "--d-shadow": "0 10px 28px color-mix(in srgb, var(--c-primary) 14%, transparent)",
+      "--d-line-h": "5px",
+      "--d-line-bg": "linear-gradient(var(--c-accent), var(--c-accent)) top / 100% 1px no-repeat, linear-gradient(var(--c-accent), var(--c-accent)) bottom / 100% 1px no-repeat",
+      "--d-radius": "6px",
+      "--d-pic-radius": "6px",
+      "--d-mark-size": "9px",
+      "--d-mark-shadow": "11px -11px 0 -3px var(--c-accent), -11px 11px 0 -3px var(--c-accent)",
+      "--c-dark": "color-mix(in srgb, var(--c-primary) 68%, black)",
+    },
+  },
+  royalPurple: {
+    label: "Royal Purple & Gold",
+    about: "For regal evening weddings: purple curtains held by a gold rosette part onto an illustrated palace. Arch-shaped photo frames, Roman capitals and double gold lines throughout.",
+    preset: "royalPurple",
+    opening: "drapes",
+    vars: {
+      "--d-h-case": "uppercase",
+      "--d-h-track": ".05em",
+      "--d-h-scale": ".82",
+      "--d-h2-scale": ".9",
+      "--d-track": ".8",
+      "--d-btn-radius": "999px",
+      "--d-card-top": "3px double var(--c-accent)",
+      "--d-shadow": "0 10px 28px color-mix(in srgb, var(--c-primary) 14%, transparent)",
+      "--d-line-h": "5px",
+      "--d-line-bg": "linear-gradient(var(--c-accent), var(--c-accent)) top / 100% 1px no-repeat, linear-gradient(var(--c-accent), var(--c-accent)) bottom / 100% 1px no-repeat",
+      "--d-radius": "10px",
+      "--d-pic-radius": "999px 999px 10px 10px",
+      "--d-mark-size": "9px",
+      "--d-mark-radius": "50%",
+      "--d-mark-rotate": "0deg",
+      "--d-mark-shadow": "13px 0 0 -2px var(--c-accent), -13px 0 0 -2px var(--c-accent)",
+      "--c-dark": "color-mix(in srgb, var(--c-primary) 68%, black)",
+    },
+  },
+  royalEmerald: {
+    label: "Royal Emerald & Gold",
+    about: "For stately garden and estate weddings: green and gold double doors, closed with a gold wax seal, swing open onto an illustrated palace. Leaf dividers, Roman capitals and double gold lines throughout.",
+    preset: "royalEmerald",
+    opening: "doors",
+    vars: {
+      "--d-h-case": "uppercase",
+      "--d-h-track": ".05em",
+      "--d-h-scale": ".82",
+      "--d-h2-scale": ".9",
+      "--d-track": ".8",
+      "--d-btn-radius": "999px",
+      "--d-card-top": "3px double var(--c-accent)",
+      "--d-shadow": "0 10px 28px color-mix(in srgb, var(--c-primary) 14%, transparent)",
+      "--d-line-h": "5px",
+      "--d-line-bg": "linear-gradient(var(--c-accent), var(--c-accent)) top / 100% 1px no-repeat, linear-gradient(var(--c-accent), var(--c-accent)) bottom / 100% 1px no-repeat",
+      "--d-radius": "14px",
+      "--d-pic-radius": "14px",
+      "--d-mark-size": "11px",
+      "--d-mark-radius": "0 100% 0 100%",
+      "--d-mark-rotate": "-20deg",
+      "--c-dark": "color-mix(in srgb, var(--c-primary) 68%, black)",
     },
   },
 } as const satisfies Record<string, Direction>;

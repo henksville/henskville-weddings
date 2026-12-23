@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { DIRECTIONS, DIRECTION_IDS, DEFAULT_DIRECTION, cleanDirection, directionVars, hasCrest } from "../src/lib/directions.ts";
 import { DEFAULT_SETTINGS, FONT_PAIRS, THEME_PRESETS, cleanSettings, themeVars, withDefaults } from "../src/lib/settings-core.ts";
 
@@ -75,7 +76,7 @@ test("Heritage writes its pattern band, and a couple's own tile replaces the bui
 });
 
 test("every direction chooses a known opening", () => {
-  for (const id of DIRECTION_IDS) assert.ok(["envelope", "wave", "band", "split", "rise", "arch", "curtain", "stamp"].includes(DIRECTIONS[id].opening), id);
+  for (const id of DIRECTION_IDS) assert.ok(["envelope", "wave", "band", "split", "rise", "arch", "curtain", "stamp", "ribbon", "drapes", "doors"].includes(DIRECTIONS[id].opening), id);
   assert.equal(DIRECTIONS.classic.opening, "envelope");
   assert.equal(DIRECTIONS.coastal.opening, "wave");
   assert.equal(new Set(DIRECTION_IDS.map((id) => DIRECTIONS[id].opening)).size, DIRECTION_IDS.length, "each direction has its own opening");
@@ -115,6 +116,18 @@ test("Noir swaps every light-page assumption: dark cards, light text on dark pan
   // Classic and the light directions keep white cards (nothing written).
   assert.equal(directionVars("classic")["--d-card"], undefined);
   assert.equal(directionVars("coastal")["--d-card"], undefined);
+});
+
+test("the three royal directions each have their own palette, opening and artwork, and share the royal fonts", () => {
+  const want = { royalBurgundy: "ribbon", royalPurple: "drapes", royalEmerald: "doors" };
+  for (const [id, opening] of Object.entries(want)) {
+    assert.equal(DIRECTIONS[id].opening, opening);
+    assert.equal(DIRECTIONS[id].preset, id);
+    assert.equal(THEME_PRESETS[id].fonts, "royal");
+    assert.equal(themeVars({ ...DEFAULT_SETTINGS.theme, direction: id })["--d-btn-radius"], "999px");
+    assert.ok(existsSync(new URL(`../public/royal/palace-${id.slice(5).toLowerCase()}.webp`, import.meta.url)), id);
+  }
+  assert.ok(existsSync(new URL("../public/royal/seal-gold.webp", import.meta.url)));
 });
 
 test("Royal Crest shows the crest and stamps it on opening; no other direction shows a crest", () => {

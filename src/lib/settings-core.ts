@@ -23,6 +23,7 @@ export const FONT_PAIRS = {
   noir: { label: "Noir (Cinzel · Cormorant · Allura)", display: "--f-cinzel", serif: "--f-cormorant", script: "--f-allura" },
   crest: { label: "Crest (Playfair · EB Garamond · Pinyon)", display: "--f-playfair", serif: "--f-ebgaramond", script: "--f-pinyon" },
   heritage: { label: "Heritage (Playfair · Lora · Pinyon)", display: "--f-playfair", serif: "--f-lora", script: "--f-pinyon" },
+  royal: { label: "Royal (Cinzel · Cormorant · Pinyon)", display: "--f-cinzel", serif: "--f-cormorant", script: "--f-pinyon" },
 } as const;
 export type FontPair = keyof typeof FONT_PAIRS;
 
@@ -71,6 +72,21 @@ export const THEME_PRESETS: Record<string, { label: string; colors: Colors; font
     label: "Navy & Gold",
     colors: { bg: "#faf6ec", surface: "#efe6cf", accent: "#b8923f", primary: "#1d2a4d", highlight: "#1d2a4d", ink: "#1d2740", muted: "#5a6070", line: "#e0d4b4" },
     fonts: "crest",
+  },
+  royalBurgundy: {
+    label: "Royal Burgundy & Gold",
+    colors: { bg: "#f8f3ea", surface: "#eeddd2", accent: "#b8923f", primary: "#6b1324", highlight: "#6b1324", ink: "#2a1a1c", muted: "#75605a", line: "#e3cab0" },
+    fonts: "royal",
+  },
+  royalPurple: {
+    label: "Royal Purple & Gold",
+    colors: { bg: "#f7f3ec", surface: "#e9dfe6", accent: "#b8923f", primary: "#4a2459", highlight: "#4a2459", ink: "#271c2c", muted: "#6d6175", line: "#ddd0e0" },
+    fonts: "royal",
+  },
+  royalEmerald: {
+    label: "Royal Emerald & Gold",
+    colors: { bg: "#f6f4e9", surface: "#deeadd", accent: "#b8923f", primary: "#1a5c3e", highlight: "#1a5c3e", ink: "#1c2a20", muted: "#586b60", line: "#cfe2d2" },
+    fonts: "royal",
   },
   seaGlass: {
     label: "Sea Glass & Coral",
