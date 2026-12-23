@@ -18,6 +18,22 @@ const grain = () => {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
 
+/** The Royal designs' palace artwork, faded into the page header and page background (.g-top and .g-shell in royal.css). */
+const palaceArt = (art: "burgundy" | "purple" | "emerald") => ({
+  "--d-head-art": ["left", "right", "centre"].map((part) => `url("/royal/header-${art}-${part}.webp")`).join(", ") + ", linear-gradient(#e6d5c0, #e6d5c0)", // the last layer is the palace wall
+  "--d-head-show": "block",
+  "--d-head-z": "40", // above the page, so the phone menu still opens over it
+  "--d-head-pad": "clamp(1.3rem, 3.2vw, 3rem)",
+  "--d-head-side": "max(2.6rem, 8vw)",
+  "--d-head-max": "none",
+  "--d-nav": "var(--c-ink)",
+  "--d-mono": "var(--c-primary)",
+  "--d-dark-label": "var(--c-light-text)", // small labels on dark cards: the jewel colour would vanish there
+  "--d-scene-show": "block",
+  "--d-scene-art": ["left", "right", "fountain"].map((part) => `url("/royal/scene-${art}-${part}.webp")`).join(", "),
+  "--d-scene-band": "color-mix(in srgb, var(--c-surface) 50%, transparent)", // lets the palace show through tinted sections
+});
+
 export type Direction = {
   label: string;
   /** One sentence for the picker. */
@@ -201,6 +217,7 @@ export const DIRECTIONS = {
     preset: "royalBurgundy",
     opening: "ribbon",
     vars: {
+      ...palaceArt("burgundy"),
       "--d-h-case": "uppercase",
       "--d-h-track": ".05em",
       "--d-h-scale": ".82",
@@ -224,6 +241,7 @@ export const DIRECTIONS = {
     preset: "royalPurple",
     opening: "drapes",
     vars: {
+      ...palaceArt("purple"),
       "--d-h-case": "uppercase",
       "--d-h-track": ".05em",
       "--d-h-scale": ".82",
@@ -249,6 +267,7 @@ export const DIRECTIONS = {
     preset: "royalEmerald",
     opening: "doors",
     vars: {
+      ...palaceArt("emerald"),
       "--d-h-case": "uppercase",
       "--d-h-track": ".05em",
       "--d-h-scale": ".82",
