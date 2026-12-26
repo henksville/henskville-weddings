@@ -61,7 +61,7 @@ export async function saveParty(_: GuestFormState, fd: FormData): Promise<GuestF
   const extra = {
     email, phone, address: String(fd.get("address") || "").replace(/\r\n/g, "\n").trim().slice(0, 300),
     relationship: String(fd.get("relationship") || "").trim().slice(0, 80),
-    admin_notes: String(fd.get("admin_notes") || "").trim().slice(0, 1000), sms_ok: fd.get("sms_ok") === "on",
+    admin_notes: String(fd.get("admin_notes") || "").trim().slice(0, 1000),
     ceremony: fd.get("ceremony") === "on",
     card_wanted: fd.get("card_wanted") === "yes" ? true : fd.get("card_wanted") === "no" ? false : null,
   };
@@ -76,8 +76,9 @@ export async function saveParty(_: GuestFormState, fd: FormData): Promise<GuestF
 
   const party = await one<{ id: string; email: string | null; phone: string | null }>("SELECT id, email, phone FROM parties WHERE id=$1", [id]);
   if (!party) return { error: "This party no longer exists." };
-  await q(`UPDATE parties SET label=$2, email=$3, phone=$4, address=$5, relationship=$6, admin_notes=$7, sms_ok=$8, ceremony=$9, card_wanted=$10, updated_at=now() WHERE id=$1`,
-    [id, partyLabel(members), extra.email || null, extra.phone || null, extra.address || null, extra.relationship || null, extra.admin_notes || null, extra.sms_ok, extra.ceremony, extra.card_wanted]);
+  // Only the guest can agree to texts (on their reply). Here they can be turned off, and a new number has not agreed yet.
+  await q(`UPDATE parties SET label=$2, email=$3, phone=$4, address=$5, relationship=$6, admin_notes=$7, sms_ok=(sms_ok AND $8 AND phone IS NOT DISTINCT FROM $4), ceremony=$9, card_wanted=$10, updated_at=now() WHERE id=$1`,
+    [id, partyLabel(members), extra.email || null, extra.phone || null, extra.address || null, extra.relationship || null, extra.admin_notes || null, fd.get("sms_ok") === "on", extra.ceremony, extra.card_wanted]);
   const current = await q<{ id: string; position: number }>("SELECT id, position FROM party_members WHERE party_id=$1 ORDER BY position", [id]);
   for (const [i, m] of members.entries()) {
     if (current[i]) await q("UPDATE party_members SET first_name=$2, last_name=$3, position=$4, title=$5 WHERE id=$1", [current[i].id, m.first, m.last, i, m.title]);

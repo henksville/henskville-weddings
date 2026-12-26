@@ -75,6 +75,11 @@ CREATE TABLE IF NOT EXISTS parties (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+-- Texts: when the guest ticked the box on their own reply, and the exact words they agreed to. Nobody else can agree
+-- for them, so anyone marked before this record existed is switched off and can agree when they reply.
+ALTER TABLE parties ADD COLUMN IF NOT EXISTS sms_agreed_at timestamptz;
+ALTER TABLE parties ADD COLUMN IF NOT EXISTS sms_wording text;
+UPDATE parties SET sms_ok=false WHERE sms_ok AND sms_agreed_at IS NULL;
 -- On the restricted list: invited to the event only some guests attend (Settings > restricted event).
 ALTER TABLE parties ADD COLUMN IF NOT EXISTS ceremony boolean NOT NULL DEFAULT false;
 -- Printed invitation card: null = not asked yet, true = mail one, false = digital only.

@@ -37,16 +37,10 @@ export const ADULTS_ONLY = "Please note that our celebration is adults only. We 
 export const gsmSafe = (s: string) =>
   s.replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/ /g, " ");
 
-export function smsText(b: Brand, kind: Kind, r: Recipient): string {
-  return gsmSafe(smsBody(b, kind, r));
-}
-
-function smsBody(b: Brand, kind: Kind, r: Recipient): string {
+/** The reminder text. Invitations go by email only: a guest can't have agreed to texts before they first reply. */
+export function reminderSms(b: Brand, r: Recipient): string {
   const by = fmtDue(r.due, "short");
-  const adults = b.adultsOnly ? " Adults only, no kids please." : "";
-  return kind === "invite"
-    ? `${b.names}: ${r.firstNames}, you're invited to our wedding, ${b.when} in ${b.where}!${adults} RSVP${by ? ` by ${by}` : ""} at ${b.domain} with your RSVP code: ${r.password}. Reply STOP to opt out.`
-    : `${b.names}: Friendly reminder, ${r.firstNames}, we'd love your RSVP for our wedding${by ? ` by ${by}` : ""}. Reply at ${b.domain} using your RSVP code: ${r.password}. Reply STOP to opt out.`;
+  return gsmSafe(`${b.names}: Friendly reminder, ${r.firstNames}, we'd love your RSVP for our wedding${by ? ` by ${by}` : ""}. Reply at ${b.domain} using your RSVP code: ${r.password}. Reply STOP to opt out.`);
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));

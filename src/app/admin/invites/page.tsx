@@ -24,7 +24,7 @@ export default function InvitesPage() {
     <main className="a-wide">
       <AdminNav active="invites" />
       <h1>Invitations</h1>
-      <p className="a-note">Choose guests, then send their personal invitation, a reminder, or your own update by email, text, or both. Messages go out {DRIP_SIZE} at a time, about once a minute, up to the hourly rate and daily cap set below.</p>
+      <p className="a-note">Choose guests, then send their personal invitation, a reminder, or your own update. Invitations go by email; reminders and updates can also go by text to guests who agreed to texts when they replied. Messages go out {DRIP_SIZE} at a time, about once a minute, up to the hourly rate and daily cap set below.</p>
       <Suspense fallback={<p className="a-note">Loading…</p>}><Body /></Suspense>
     </main>
   );

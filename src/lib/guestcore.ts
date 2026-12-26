@@ -117,8 +117,6 @@ export type ImportedParty = {
   email: string; phone: string; address: string; relationship: string;
   /** On the restricted list (e.g. the church ceremony): true/false from a "Ceremony" or "Restricted" column, or null when the sheet has no such column. */
   ceremony: boolean | null;
-  /** The couple confirms this guest agreed to texts: true/false from a "Text OK" column, or null when there is none. */
-  smsOk: boolean | null;
 };
 
 const get = (r: SheetRow, ...names: string[]) => {
@@ -146,11 +144,9 @@ export function rowsToParties(rows: SheetRow[]): { parties: ImportedParty[]; ski
     const yes = (v: string | undefined) => /^(y|yes|true|1|x|invited|ok)$/i.test((v ?? "").trim());
     const cerKey = Object.keys(r).find((k) => /^(ceremony|church|church ceremony|restricted|restricted event)$/i.test(k.trim()));
     const ceremony = cerKey === undefined ? null : yes(r[cerKey]);
-    const smsKey = Object.keys(r).find((k) => /^(text ok|texts ok|sms ok|text consent)$/i.test(k.trim()));
-    const smsOk = smsKey === undefined ? null : yes(r[smsKey]);
     parties.push({
       members, email: cleanEmail(get(r, "Email Address", "Email")), phone: normalisePhone(get(r, "Phone Number", "Phone")),
-      address: addr, relationship: rel && rel.toLowerCase() !== "unknown" ? rel : "", ceremony, smsOk,
+      address: addr, relationship: rel && rel.toLowerCase() !== "unknown" ? rel : "", ceremony,
     });
   }
   return { parties, skipped, children };

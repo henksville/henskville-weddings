@@ -22,7 +22,7 @@ export function ImportForm({ opts }: { opts: GuestOpts }) {
       <input id="file" name="file" type="file" accept=".xlsx,.csv" required />
       <p className="a-note">Uses the columns Title, First Name, Last Name, Partner Title, Partner First/Last Name, Child names, Email Address, Phone Number and address.
         {opts.listName && <> An optional <b>Ceremony</b> column (Yes or blank) marks who is invited to the {opts.listName.toLowerCase()}.</>}
-        {opts.sms && <> An optional <b>Text OK</b> column (Yes or blank) marks guests who told you they agree to texts; everyone else can agree when they reply.</>}
+        {opts.sms && <> Guests agree to texts themselves when they reply, so a <b>Text OK</b> column is ignored.</>}
         {" "}People already on the list are skipped, so it is safe to import again{opts.listName ? "; a Ceremony column also updates them" : ""}.</p>
       <button className="a-btn" disabled={pending}>{pending ? "Importing…" : "Import guests"}</button>
       <Msg s={s} />
@@ -31,7 +31,7 @@ export function ImportForm({ opts }: { opts: GuestOpts }) {
 }
 
 type M = { title: string; first: string; last: string };
-type P = { id?: string; members: M[]; email?: string | null; phone?: string | null; address?: string | null; relationship?: string | null; admin_notes?: string | null; sms_ok?: boolean; ceremony?: boolean; card_wanted?: boolean | null };
+type P = { id?: string; members: M[]; email?: string | null; phone?: string | null; address?: string | null; relationship?: string | null; admin_notes?: string | null; sms_ok?: boolean; sms_agreed?: string; ceremony?: boolean; card_wanted?: boolean | null };
 
 export function PartyForm({ party, titles, opts }: { party: P; titles: string[]; opts: GuestOpts }) {
   const [s, act, pending] = useActionState(saveParty, undefined);
@@ -66,7 +66,9 @@ export function PartyForm({ party, titles, opts }: { party: P; titles: string[];
         <div><label htmlFor="email">Email</label><input id="email" name="email" type="email" defaultValue={party.email || ""} /></div>
         <div><label htmlFor="phone">Mobile phone</label><input id="phone" name="phone" type="tel" defaultValue={party.phone || ""} placeholder="816 555 0100" /></div>
       </div>
-      {opts.sms && <label className="a-check"><input type="checkbox" name="sms_ok" defaultChecked={party.sms_ok ?? false} /> This guest agreed to receive texts (they can also agree when they reply)</label>}
+      {opts.sms && (party.sms_ok
+        ? <label className="a-check"><input type="checkbox" name="sms_ok" defaultChecked /> Send texts to this guest (they agreed{party.sms_agreed && ` on ${party.sms_agreed}`}). Changing their number turns texts off.</label>
+        : <p className="a-note">Texts are off for this guest. Only the guest can turn them on, by ticking the box when they reply.</p>)}
       <label htmlFor="address">Mailing address</label>
       <textarea id="address" name="address" rows={3} defaultValue={party.address || ""} placeholder={"123 Main St\nApt 4\nCity, ST 12345"} />
       {opts.cards && <>

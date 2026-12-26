@@ -4,7 +4,7 @@ import { sendEmail } from "./email";
 import { sendSms, smsReady } from "./sms";
 import { revealPw } from "./guests";
 import { cleanWindow, type RsvpWindow } from "./deadline";
-import { DRIP_SIZE, emailContent, MAX_REMINDERS, smsText, updateEmail, updateSmsText, type Channel, type Kind } from "./templates";
+import { DRIP_SIZE, emailContent, MAX_REMINDERS, reminderSms, updateEmail, updateSmsText, type Channel, type Kind } from "./templates";
 import { getSettings, siteUrl } from "./settings";
 import { codeFor, codeOf, eventsOfSite, passQrPng } from "./checkin-db";
 import { isPassKind, passEmail, passLink, passSmsText, type PassKind } from "./pass-messages";
@@ -75,8 +75,9 @@ async function deliver(m: Msg) {
   if (!hasFeature("sms")) return finish(m.id, "skipped", { error: "Texts are not part of this package." });
   if (!p.phone) return finish(m.id, "skipped", { error: "No mobile number." });
   if (!p.sms_ok) return finish(m.id, "skipped", { error: "This guest has not agreed to texts." });
-  const res = await sendSms(p.phone, upd ? updateSmsText(brand, upd, r) : smsText(brand, m.kind as Kind, r));
-  if (res.ok) { await started(); return finish(m.id, "sent", { to: p.phone, provider: res.id }); }
+  if (m.kind === "invite") return finish(m.id, "skipped", { error: "Invitations go by email only." });
+  const res = await sendSms(p.phone, upd ? updateSmsText(brand, upd, r) : reminderSms(brand, r));
+  if (res.ok) return finish(m.id, "sent", { to: p.phone, provider: res.id });
   if (res.optedOut) await q("UPDATE parties SET sms_ok=false WHERE id=$1", [p.id]);
   return finish(m.id, "failed", { to: p.phone, error: res.error });
 }
@@ -156,6 +157,7 @@ export async function enqueue(partyIds: string[], channels: Channel[], kind: Msg
     for (const ch of channels) {
       if (ch === "email" && !p.email) { skip("No email address"); continue; }
       if (ch === "sms" && !hasFeature("sms")) { skip("Texts are not part of this package"); continue; }
+      if (ch === "sms" && kind === "invite") { skip("Invitations go by email only"); continue; }
       if (ch === "sms" && !p.phone) { skip("No mobile number"); continue; }
       if (ch === "sms" && !p.sms_ok) { skip("Has not agreed to texts"); continue; }
       // Only what went to the guest's CURRENT address or number counts as already sent. If their email or phone was

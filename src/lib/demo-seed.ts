@@ -58,7 +58,7 @@ export async function seedDemo(query: Query, variant: "essential" | "signature",
   const photos = demoPhotos(variant);
   const theme = { ...(look.theme ?? DEFAULT_SETTINGS.theme), images: photos.images };
   await query("INSERT INTO site_content (key, data, updated_by) VALUES ('settings', $1, 'seed-demo') ON CONFLICT (key) DO NOTHING",
-    [JSON.stringify({ ...DEFAULT_SETTINGS, ...look, theme, menu })]);
+    [JSON.stringify({ ...DEFAULT_SETTINGS, contactEmail: "hello@theodunzesdesigns.com", ...look, theme, menu })]);
   // Kim & Lee marry in August, so their events move to that weekend (same Raleigh venues).
   const day = (d: string) => (signature ? d.replace("Saturday, September 18", "Saturday, August 14").replace("Sunday, September 19", "Sunday, August 15") : d);
   const content = {
@@ -78,11 +78,11 @@ export async function seedDemo(query: Query, variant: "essential" | "signature",
     const pw = makeGuestPassword(members[0].first, members[0].last);
     passwords.push(`${partyLabel(members)}: ${pw} (${status})`);
     const [p] = await query(
-      `INSERT INTO parties (label, pw_enc, pw_lookup, status, email, phone, sms_ok, ceremony, rsvp_at, rsvp_by, rsvp_due, rsvp_window)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8, CASE WHEN $4='pending' THEN NULL ELSE now() - ($9 || ' days')::interval END, $10,
+      `INSERT INTO parties (label, pw_enc, pw_lookup, status, email, phone, sms_ok, sms_agreed_at, ceremony, rsvp_at, rsvp_by, rsvp_due, rsvp_window)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,CASE WHEN $7 THEN now() END,$8, CASE WHEN $4='pending' THEN NULL ELSE now() - ($9 || ' days')::interval END, $10,
                to_char(now()::date + 40, 'YYYY-MM-DD'), 60) RETURNING id`,
       [partyLabel(members), encrypt(pw, encKey), pwLookup(pw), status, `${members[0].first.toLowerCase()}@example.test`,
-        `+1816555${String(100 + i).padStart(4, "0")}`, i % 2 === 0, i % 4 !== 3, String(i % 20), status === "pending" ? null : `${members[0].first} ${members[0].last}`]);
+        `+1816555${String(100 + i).padStart(4, "0")}`, i % 2 === 0 && status === "attending", i % 4 !== 3, String(i % 20), status === "pending" ? null : `${members[0].first} ${members[0].last}`]);
     for (const [k, m] of members.entries()) {
       await query("INSERT INTO party_members (party_id, position, first_name, last_name, title, menu) VALUES ($1,$2,$3,$4,$5,$6)",
         [p.id, k, m.first, m.last, m.title, status === "attending" ? JSON.stringify(sampleChoice(menu)) : null]);

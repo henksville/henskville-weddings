@@ -32,9 +32,9 @@ export async function queueMessages(_: InviteState, fd: FormData): Promise<Invit
   try { ids = JSON.parse(String(fd.get("ids") || "[]")).filter((x: unknown) => typeof x === "string"); } catch {}
   const k = String(fd.get("kind"));
   const kind: MsgKind = k === "reminder" || k === "update" ? k : "invite";
-  const channels = (["email", "sms"] as Channel[]).filter((c) => fd.get(c) === "on");
+  const channels = (["email", "sms"] as Channel[]).filter((c) => fd.get(c) === "on" && !(c === "sms" && kind === "invite"));
   if (!ids.length) return { error: "Please tick at least one guest." };
-  if (!channels.length) return { error: "Please choose email, text message, or both." };
+  if (!channels.length) return { error: kind === "invite" ? "Please choose email. Invitations are not sent by text, because guests agree to texts when they reply." : "Please choose email, text message, or both." };
   if (channels.includes("sms") && !hasFeature("sms")) return { error: "Text messages are not part of this package." };
   if (channels.includes("sms") && !smsReady() && process.env.NODE_ENV === "production") {
     return { error: "Text messages are not connected yet. Add the Twilio settings in Vercel once your number is approved, or send by email only." };

@@ -4,6 +4,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getSettings } from "@/lib/settings";
 import { PLATFORM } from "@/lib/platform";
+import { hasFeature } from "@/lib/plans";
+import { SmsBox } from "../sms-box";
+import "../(guest)/guest.css";
 
 export const metadata: Metadata = { title: "SMS terms" };
 
@@ -14,7 +17,7 @@ export default function SmsTerms() {
 async function Body() {
   await connection();
   const s = await getSettings();
-  const operator = `${PLATFORM.operator}, on behalf of ${s.couple.names}`;
+  const operator = `${PLATFORM.operator}, doing business as ${PLATFORM.brand}, on behalf of ${s.couple.names}`;
   return (
     <main className="doc">
       <Link className="back" href="/">&larr; {s.couple.names}</Link>
@@ -29,18 +32,23 @@ async function Body() {
 
       <h2>What we send</h2>
       <ul>
-        <li>Your wedding invitation, with a link to this website and your personal sign-in password.</li>
-        <li>Reminders to reply to your invitation, if you have not replied yet.</li>
-        <li>Updates about the wedding events, such as times, venues and changes.</li>
+        <li>Your entry pass for the wedding, if the couple uses entry passes.</li>
+        <li>Reminders about the wedding, or about your reply if the couple reopens it.</li>
+        <li>Updates about the wedding events, such as changes to times or places.</li>
       </ul>
-      <p>We do not send advertising or marketing messages.</p>
+      <p>Invitations are not sent by text. Every message starts with {s.couple.names}. We do not send advertising or marketing messages.</p>
 
       <h2>How you join</h2>
       <p>
-        You receive these messages only if you agreed to them: by ticking &ldquo;text me&rdquo; when replying on this
-        website, or by telling {s.couple.names} you would like texts about the wedding. Consent is not a condition
-        of attending or of any purchase.
+        After you sign in with the password from your invitation and reply that you are coming, the &ldquo;Your contact
+        details&rdquo; step has a box for wedding text updates. You enter your own mobile number and tick a box that
+        starts unticked. Nobody else can agree for you. It is optional: leave the box unticked and you can still reply
+        and attend. Consent is not a condition of attending or of any purchase.
       </p>
+      {hasFeature("sms") && <>
+        <p><b>Example only.</b> This is a picture of the form invited guests see when they reply. It can&rsquo;t be filled in here.</p>
+        <SmsBox couple={s.couple.names} />
+      </>}
 
       <h2>Message frequency</h2>
       <p>Message frequency varies. Most guests receive only a few messages in total.</p>

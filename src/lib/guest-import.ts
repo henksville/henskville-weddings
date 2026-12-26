@@ -6,15 +6,15 @@ import { parseCsv, parseXlsx, partyLabel, rowsToParties } from "./guestcore";
 
 // Adding guests from a spreadsheet: used by the admin's Import button and by the first fill of a new site (handoff).
 
-export type PartyExtra = { email?: string; phone?: string; address?: string; relationship?: string; admin_notes?: string; sms_ok?: boolean; smsOk?: boolean | null; ceremony?: boolean | null; card_wanted?: boolean | null };
+export type PartyExtra = { email?: string; phone?: string; address?: string; relationship?: string; admin_notes?: string; ceremony?: boolean | null; card_wanted?: boolean | null };
 
 export async function createParty(members: { first: string; last: string; title?: string }[], extra: PartyExtra) {
   const { enc, lookup } = await newPartyPassword(members[0].first, members[0].last);
   const p = await one<{ id: string }>(
-    `INSERT INTO parties (label, pw_enc, pw_lookup, email, phone, address, relationship, admin_notes, sms_ok, ceremony, card_wanted)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+    `INSERT INTO parties (label, pw_enc, pw_lookup, email, phone, address, relationship, admin_notes, ceremony, card_wanted)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
     [partyLabel(members), enc, lookup, extra.email || null, extra.phone || null, extra.address || null,
-      extra.relationship || null, extra.admin_notes || null, extra.sms_ok ?? extra.smsOk ?? false, extra.ceremony ?? false, extra.card_wanted ?? null],
+      extra.relationship || null, extra.admin_notes || null, extra.ceremony ?? false, extra.card_wanted ?? null],
   );
   for (const [i, m] of members.entries()) {
     await q("INSERT INTO party_members (party_id, position, first_name, last_name, title) VALUES ($1,$2,$3,$4,$5)", [p!.id, i, m.first, m.last, m.title ?? ""]);

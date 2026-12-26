@@ -36,7 +36,7 @@ export async function dataCounts() {
 
 /** Everything held about guests, as one JSON file the owner can keep or hand to a guest who asks. Passwords are left out. */
 export async function exportAllData() {
-  const parties = await q(`SELECT p.id, p.label, p.status, p.email, p.phone, p.sms_ok, p.address, p.relationship, p.admin_notes, p.guest_note,
+  const parties = await q(`SELECT p.id, p.label, p.status, p.email, p.phone, p.sms_ok, p.sms_agreed_at, p.sms_wording, p.address, p.relationship, p.admin_notes, p.guest_note,
       p.ceremony, p.card_wanted, p.card_mailed_at, p.rsvp_at, p.rsvp_by, p.rsvp_due, p.created_at,
       (SELECT json_agg(json_build_object('title', title, 'first_name', first_name, 'last_name', last_name, 'meal_choices', menu) ORDER BY position) FROM party_members WHERE party_id=p.id) AS people
       FROM parties p ORDER BY p.created_at`);

@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useMemo, useState } from "react";
-import { emailContent, MAX_REMINDERS, smsSegments, smsText, updateEmail, updateSmsText, UPDATE_SMS_MAX, type Brand, type Kind } from "@/lib/templates";
+import { emailContent, MAX_REMINDERS, reminderSms, smsSegments, updateEmail, updateSmsText, UPDATE_SMS_MAX, type Brand, type Kind } from "@/lib/templates";
 import { cancelQueued, queueMessages, sendNow } from "./actions";
 import { addDays, fmtDue, pastDue, scheduleFor, todayCentral, type RsvpWindow } from "@/lib/deadline";
 import { pageItems } from "../pager-utils";
@@ -44,7 +44,8 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
   const [sort, setSort] = useState<"last" | "first">("last");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [email, setEmail] = useState(true);
-  const [sms, setSms] = useState(false);
+  const [smsPick, setSms] = useState(false);
+  const sms = smsPick && kind !== "invite"; // guests agree to texts when they reply, so an invitation is always an email
   const [win, setWin] = useState<RsvpWindow>(60);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState<(typeof PER_PAGE_OPTIONS)[number]>(25);
@@ -76,7 +77,7 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
   const reach = { email: chosen.filter((r) => r.has_email).length, sms: chosen.filter((r) => r.has_phone && r.sms_ok).length };
   const sample = { firstNames: chosen[0]?.first_name || "Adaeze", password: "ABCDEFG-XXXX", events: sampleEvents, menu, passUrl: `https://${brand.domain}/pass/example`, due: kind === "invite" ? (chosen[0]?.rsvp_due ?? addDays(todayCentral(), win)) : (chosen[0]?.rsvp_due ?? null) };
   const mail = kind === "update" ? updateEmail(brand, upd, sample) : emailContent(brand, kind, sample);
-  const text = kind === "update" ? updateSmsText(brand, upd, sample) : smsText(brand, kind, sample);
+  const text = kind === "update" ? updateSmsText(brand, upd, sample) : kind === "reminder" ? reminderSms(brand, sample) : "";
   const emailOn = email && !emailAtCap;
   const total = (emailOn ? reach.email : 0) + (sms ? reach.sms : 0);
 
@@ -170,7 +171,7 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
         )}
         <fieldset><legend>By</legend>
           <label className="a-check"><input type="checkbox" name="email" checked={emailOn} disabled={emailAtCap} onChange={(e) => setEmail(e.target.checked)} /> Email{emailAtCap && <span className="a-note"> (today&rsquo;s cap is reached — resumes after midnight)</span>}</label>
-          {smsFeature && <label className="a-check"><input type="checkbox" name="sms" checked={sms} disabled={!smsOn} onChange={(e) => setSms(e.target.checked)} /> Text message{!smsOn && " (not connected yet)"}</label>}
+          {smsFeature && <label className="a-check"><input type="checkbox" name="sms" checked={sms} disabled={!smsOn || kind === "invite"} onChange={(e) => setSms(e.target.checked)} /> Text message{!smsOn ? " (not connected yet)" : kind === "invite" && " (not for invitations: guests agree to texts when they reply)"}</label>}
         </fieldset>
       </div>
 
@@ -199,8 +200,8 @@ export function InvitePicker({ rows, smsOn, smsFeature, brand, listName, autoRem
         <div className="i-prev-grid">
           <div><h3>Email</h3><p className="a-note">Subject: {mail.subject}</p>
             <iframe title="Email preview" srcDoc={mail.html} sandbox="" /></div>
-          <div><h3>Text message</h3><div className="i-sms">{text}</div>
-            <p className="a-note">{text.length} characters · {smsSegments(text)} text segment(s) per guest</p></div>
+          {text && smsFeature && <div><h3>Text message</h3><div className="i-sms">{text}</div>
+            <p className="a-note">{text.length} characters · {smsSegments(text)} text segment(s) per guest</p></div>}
         </div>
         <p className="a-note">Each guest gets their own names and password. The preview uses a sample.</p>
       </details>

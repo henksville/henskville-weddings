@@ -4,11 +4,12 @@ import { choiceLines, emptyChoice, menuError, type MenuChoice, type MenuConfig }
 import { MenuPicker } from "../menu-picker";
 import { addressError, formatAddress, type MailAddress } from "@/lib/address";
 import { submitRsvp } from "../actions";
+import { SmsBox } from "../../sms-box";
 
 type Person = { name: string; first: string };
 type Step = "answer" | "card" | "address" | "menu" | "contact" | "review" | "decline";
 /** What this client's site asks for. cards and sms depend on the package; contact is who guests ask for help. */
-export type RsvpOptions = { couple: string; contact: string; adultsOnly: boolean; menu: MenuConfig; cards: boolean; sms: boolean; smsOk: boolean;
+export type RsvpOptions = { couple: string; contact: string; adultsOnly: boolean; menu: MenuConfig; cards: boolean; sms: boolean;
   /** "February 18, 2027" while guests may still change their meals once after replying; "" when they can't. */
   mealChangeUntil: string };
 
@@ -22,7 +23,7 @@ export function RsvpFlow({ people, phone, email, address, hasAddress, due, opts 
   const [by, setBy] = useState(people[0].name);
   const [menus, setMenus] = useState<MenuChoice[]>(people.map(() => emptyChoice(opts.menu)));
   const [pi, setPi] = useState(0);
-  const [contact, setContact] = useState({ phone, email, note: "", smsOk: opts.smsOk });
+  const [contact, setContact] = useState({ phone, email, note: "", smsOk: false });
   const [final, setFinal] = useState(false);
   const [err, setErr] = useState("");
   const [s, act, pending] = useActionState(submitRsvp, undefined);
@@ -131,17 +132,21 @@ export function RsvpFlow({ people, phone, email, address, hasAddress, due, opts 
           <p className="eyebrow">Keeping in touch</p>
           <h1>Your contact details</h1>
           <p className="g-small">Please confirm or correct where we should send wedding updates.</p>
-          <div className="g-field"><label htmlFor="ph">Mobile phone</label>
-            <input id="ph" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} /></div>
-          {opts.sms && <label className="g-opt"><input type="checkbox" checked={contact.smsOk} onChange={(e) => setContact({ ...contact, smsOk: e.target.checked })} />
-            Text me my wedding invitation, RSVP reminders, and updates (including my entry pass). Msg &amp; data rates may apply; reply STOP to opt out.</label>}
           <div className="g-field"><label htmlFor="em">Email</label>
             <input id="em" type="email" autoComplete="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} /></div>
+          {opts.sms
+            ? <SmsBox couple={opts.couple} phone={contact.phone} agreed={contact.smsOk} onChange={(v) => setContact({ ...contact, ...v })} />
+            : <div className="g-field"><label htmlFor="ph">Mobile phone</label>
+              <input id="ph" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} /></div>}
           <div className="g-field"><label htmlFor="nt">Allergies or a note for the couple (optional)</label>
             <textarea id="nt" rows={3} value={contact.note} onChange={(e) => setContact({ ...contact, note: e.target.value })} /></div>
           {err && <p className="g-err">{err}</p>}
           <div className="g-row"><button type="button" className="g-btn ghost" onClick={beforeContact}>Back</button>
-            <button type="button" className="g-btn" onClick={() => (!contact.phone.trim() && !contact.email.trim() ? setErr("Please give a mobile number or an email.") : go("review"))}>Review</button></div>
+            <button type="button" className="g-btn" onClick={() => {
+              if (!contact.phone.trim() && !contact.email.trim()) return setErr("Please give a mobile number or an email.");
+              if (opts.sms && contact.smsOk && !contact.phone.trim()) return setErr("Please enter your mobile number to get texts, or untick the box.");
+              go("review");
+            }}>Review</button></div>
         </>
       )}
 

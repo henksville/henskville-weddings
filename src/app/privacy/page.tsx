@@ -42,7 +42,7 @@ async function Body() {
 
       <h2>How we use your information</h2>
       <ul>
-        <li>To send your invitation, your personal sign-in password, RSVP reminders and wedding updates by email or text message.</li>
+        <li>To send your invitation, your personal sign-in password, RSVP reminders and wedding updates by email, and wedding updates by text message if you agreed to texts.</li>
         <li>To manage RSVPs, seating and catering for our celebration.</li>
         <li>To show photos and videos you upload to other confirmed guests, only after we approve them.</li>
         <li>To thank you for gifts and keep records we are required to keep.</li>
@@ -65,7 +65,8 @@ async function Body() {
 
       <h2>Text messages</h2>
       <p>
-        If you give us your mobile number, we may text you about our wedding. Reply <b>STOP</b> at any time to stop
+        We text you about our wedding only if you tick the box for text updates when you reply. We keep your number, the
+        words you agreed to and when you agreed. Reply <b>STOP</b> at any time to stop
         receiving texts, or <b>HELP</b> for help. Message and data rates may apply. See our{" "}
         <Link href="/sms-terms">SMS terms</Link> for details.
       </p>

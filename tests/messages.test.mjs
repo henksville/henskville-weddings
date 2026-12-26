@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { smsText, emailContent, smsSegments, eventsSentence, DRIP_SIZE, HOURLY_RATES, DEFAULT_HOURLY_RATE, cleanHourlyRate, DAILY_CAP_FREE, cleanDailyCap, MAX_REMINDERS, updateEmail, updateSmsText, updateError, UPDATE_SMS_MAX } from "../src/lib/templates.ts";
+import { reminderSms, emailContent, smsSegments, eventsSentence, DRIP_SIZE, HOURLY_RATES, DEFAULT_HOURLY_RATE, cleanHourlyRate, DAILY_CAP_FREE, cleanDailyCap, MAX_REMINDERS, updateEmail, updateSmsText, updateError, UPDATE_SMS_MAX } from "../src/lib/templates.ts";
 import { DEFAULT_SETTINGS, brandOf, withDefaults } from "../src/lib/settings-core.ts";
 import { DEFAULT_CONTENT, chaptersFor } from "../src/lib/content-defaults.ts";
 
@@ -31,14 +31,12 @@ test('daily cap is "unlimited" or the free-plan number, nothing else', () => {
 });
 
 test("texts carry the couple's names, their site, the password and opt-out wording", () => {
-  for (const kind of ["invite", "reminder"]) {
-    const t = smsText(b, kind, r);
-    assert.ok(t.startsWith(`${b.names}:`));
-    assert.ok(t.includes(b.domain));
-    assert.ok(t.includes("ADANWOS-ZGET"));
-    assert.match(t, /Reply STOP to opt out\.$/);
-    assert.ok(smsSegments(t) <= 2, `${kind} text should fit in two segments`);
-  }
+  const t = reminderSms(b, r);
+  assert.ok(t.startsWith(`${b.names}:`));
+  assert.ok(t.includes(b.domain));
+  assert.ok(t.includes("ADANWOS-ZGET"));
+  assert.match(t, /Reply STOP to opt out\.$/);
+  assert.ok(smsSegments(t) <= 2, "should fit in two segments");
 });
 
 test("emails are personal, in the theme colours, and escape names safely", () => {
@@ -74,10 +72,8 @@ test("adults-only wording appears only when the couple turns it on", () => {
     assert.match(emailContent(adults, kind, r).text, /adults only/i);
     assert.match(emailContent(adults, kind, r).html, /Adults only/);
   }
-  assert.match(smsText(adults, "invite", r), /Adults only/);
-  assert.doesNotMatch(smsText(b, "invite", r), /Adults only/);
   const longNames = { firstNames: "Chukwuemeka & Oluwaseun", password: "CHUKWUE-ABCD" };
-  assert.ok(smsSegments(smsText(adults, "invite", longNames)) <= 2, "still two text segments with long names");
+  assert.ok(smsSegments(reminderSms(adults, longNames)) <= 2, "still two text segments with long names");
 });
 
 test("the menu sentence only appears when the couple has a menu", () => {
@@ -87,7 +83,7 @@ test("the menu sentence only appears when the couple has a menu", () => {
 
 test("nothing from the founder's own wedding is left in the templates", () => {
   const all = [
-    ...["invite", "reminder"].flatMap((k) => { const e = emailContent(b, k, { ...r, events: events(true), menu: true }); return [e.subject, e.text, e.html, smsText(b, k, r)]; }),
+    ...["invite", "reminder"].flatMap((k) => { const e = emailContent(b, k, { ...r, events: events(true), menu: true }); return [e.subject, e.text, e.html]; }), reminderSms(b, r),
   ].join("\n");
   assert.doesNotMatch(all, /Amarachi|Henry|Odunze|theodunzes|Kansas City, MO 64|Melrose|jollof|June 18/i);
 });
@@ -152,9 +148,8 @@ test("invitations and reminders state the reply-by date", () => {
   const r = { firstNames: "Adaeze", password: "ADANWOS-ABCD", due: "2027-03-02" };
   assert.match(emailContent(b, "invite", r).text, /Kindly reply by Tuesday, March 2, 2027\./);
   assert.match(emailContent(b, "reminder", r).subject, /RSVP by Mar 2/);
-  assert.match(smsText(b, "invite", r), /RSVP by Mar 2 at/);
-  assert.match(smsText(b, "reminder", r), /by Mar 2\./);
-  assert.ok(smsText(b, "reminder", r).length <= 306, "reminder text fits in two segments");
+  assert.match(reminderSms(b, r), /by Mar 2\./);
+  assert.ok(reminderSms(b, r).length <= 306, "reminder text fits in two segments");
   assert.doesNotMatch(emailContent(b, "invite", { ...r, due: null }).text, /Kindly reply by/);
 });
 

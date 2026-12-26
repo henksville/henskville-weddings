@@ -80,13 +80,12 @@ test("spreadsheet rows become parties with partners and children", () => {
   assert.equal(partyLabel([{ first: "A", last: "X" }, { first: "B", last: "Y" }]), "A X & B Y");
 });
 
-test("optional Ceremony and Text OK columns", () => {
+test("optional Ceremony column; a Text OK column is ignored because only guests can agree to texts", () => {
   const withCol = rowsToParties(parseCsv("First Name,Last Name,Ceremony,Text OK\nA,One,Yes,yes\nB,Two,,\nC,Three,x,no\n")).parties;
   assert.deepEqual(withCol.map((p) => p.ceremony), [true, false, true]);
-  assert.deepEqual(withCol.map((p) => p.smsOk), [true, false, false]);
+  assert.ok(withCol.every((p) => !("smsOk" in p)));
   const without = rowsToParties(parseCsv("First Name,Last Name\nA,One\n")).parties;
   assert.equal(without[0].ceremony, null, "no column means: leave as it is");
-  assert.equal(without[0].smsOk, null, "no column means: nobody agreed to texts yet");
 });
 
 test("guests not on the restricted list never get its venue, and chapters follow what they can see", () => {

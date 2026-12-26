@@ -8,6 +8,7 @@ import { mealWindow } from "@/lib/meal-change";
 import { choiceLines } from "@/lib/menu";
 import { accessEnded, currentParty, endGuestSession, endPreview, pwLookup, startGuestSession } from "@/lib/guests";
 import { getSettings, siteUrl } from "@/lib/settings";
+import { smsConsentText } from "@/lib/sms-consent";
 import { hasFeature } from "@/lib/plans";
 import { requireFeature } from "@/lib/features";
 import { sendPassAfterRsvp } from "@/lib/passes";
@@ -65,7 +66,7 @@ export async function submitRsvp(_: RsvpState, fd: FormData): Promise<RsvpState>
     redirect("/with-love?thanks=1");
   }
 
-  const { menu } = await getSettings();
+  const { menu, couple } = await getSettings();
   if (menu.enabled) {
     if (!Array.isArray(p.menus) || p.menus.length !== party.members.length) return { error: "Please choose a menu for everyone in your party." };
     for (const [i, m] of p.menus.entries()) {
@@ -86,8 +87,9 @@ export async function submitRsvp(_: RsvpState, fd: FormData): Promise<RsvpState>
     address = formatAddress(a);
   }
 
-  const done = await one("UPDATE parties SET status='attending', guest_note=$2, rsvp_at=now(), rsvp_by=$3, email=coalesce($4, email), phone=coalesce($5, phone), sms_ok=$6, card_wanted=$7, address=coalesce($8, address), updated_at=now() WHERE id=$1 AND status='pending' RETURNING id",
-    [party.id, note || null, by, email || null, phone || null, hasFeature("sms") && !!phone && p.smsOk === true, card, address]);
+  const texts = hasFeature("sms") && !!phone && p.smsOk === true;
+  const done = await one("UPDATE parties SET status='attending', guest_note=$2, rsvp_at=now(), rsvp_by=$3, email=coalesce($4, email), phone=coalesce($5, phone), sms_ok=$6, sms_agreed_at=CASE WHEN $6 THEN now() END, sms_wording=$9, card_wanted=$7, address=coalesce($8, address), updated_at=now() WHERE id=$1 AND status='pending' RETURNING id",
+    [party.id, note || null, by, email || null, phone || null, texts, card, address, texts ? smsConsentText(couple.names) : null]);
   if (!done) redirect("/");
   if (menu.enabled) {
     for (const [i, m] of party.members.entries()) {

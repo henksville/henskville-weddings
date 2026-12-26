@@ -134,7 +134,7 @@ async function Detail({ params, searchParams }: { params: PageProps<"/admin/gues
         <h2>Details</h2>
         <PartyForm party={{
           id, members: members.map((m) => ({ title: m.title, first: m.first_name, last: m.last_name })), email: p.email, phone: p.phone,
-          address: p.address, relationship: p.relationship, admin_notes: p.admin_notes, sms_ok: p.sms_ok, ceremony: p.ceremony, card_wanted: p.card_wanted,
+          address: p.address, relationship: p.relationship, admin_notes: p.admin_notes, sms_ok: p.sms_ok, sms_agreed: p.sms_agreed_at ? new Date(p.sms_agreed_at).toLocaleDateString("en-US", { timeZone: TZ, dateStyle: "medium" }) : "", ceremony: p.ceremony, card_wanted: p.card_wanted,
         }} titles={titles} opts={opts} />
       </section>
     </>
