@@ -1,6 +1,7 @@
 import "server-only";
 import { neon } from "@neondatabase/serverless";
 import { SCHEMA } from "./schema";
+import { runSetUp, statements } from "./start-up";
 import { LOCAL_DATA_DIR } from "./local";
 import { fillDemoIfEmpty } from "./demo-fill";
 
@@ -19,10 +20,7 @@ async function makeRunner(): Promise<Runner> {
     const sql = neon(url);
     return {
       query: async (text, params = []) => (await sql.query(text, params)) as Row[],
-      // Neon's HTTP driver runs one statement per call, so split the schema script.
-      exec: async (text) => {
-        for (const stmt of text.split(/;\s*$/m).map((s) => s.trim()).filter(Boolean)) await sql.query(stmt);
-      },
+      exec: async (text) => { for (const stmt of statements(text)) await sql.query(stmt); },
     };
   }
   if (process.env.NODE_ENV === "production") {
@@ -39,18 +37,9 @@ async function makeRunner(): Promise<Runner> {
   };
 }
 
-/**
- * Creates the tables (and fills a sales demo). Two servers starting at once can both try to create the same
- * table and one gets "already exists"; the tables are there by then, so it simply runs the script again.
- */
+/** Creates the tables (and fills a sales demo). */
 async function setUp(r: Runner) {
-  try { await r.exec(SCHEMA); }
-  catch (e) {
-    const code = (e as { code?: string }).code;
-    if (code !== "23505" && code !== "42P07") throw e;
-    await new Promise((ok) => setTimeout(ok, 300));
-    await r.exec(SCHEMA);
-  }
+  await runSetUp(() => r.exec(SCHEMA));
   await fillDemoIfEmpty(r.query);
 }
 
