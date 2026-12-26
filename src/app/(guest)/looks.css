@@ -94,6 +94,9 @@
 
 @keyframes lk-glow { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes lk-press { 0% { opacity: 0; transform: scale(1.7); } 45% { opacity: 1; transform: scale(.95); } 100% { opacity: 0; transform: scale(1.1); } }
+/* Phones set to reduce motion still see the invitation open: it is short, happens once, and only when the guest taps.
+   What they don't get is the rest: the glow, the press, the walk through the doors (it fades instead) and the petals. */
 @media (prefers-reduced-motion: reduce) {
-  .lk-wrap *, .lk-wrap.open * { transition: none !important; animation: none !important; }
+  .lk-wrap .lk-glow, .lk-wrap .lk-part.press, .lk-wrap .lk-petals i { animation: none !important; }
+  .is-split.open .lk-parts, .is-arch.open .lk-parts { transform: none; }
 }

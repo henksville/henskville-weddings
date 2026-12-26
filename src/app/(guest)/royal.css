@@ -103,8 +103,9 @@
 @keyframes ry-flash { 0% { opacity: 0; } 8% { opacity: .95; } 100% { opacity: 0; } }
 @keyframes ry-rays { 0% { opacity: 0; transform: scale(.1); } 18% { opacity: .9; } 100% { opacity: 0; transform: rotate(35deg); } }
 @keyframes ry-light { 0% { opacity: 0; transform: scale(.015); } 14% { opacity: 1; } 100% { opacity: 0; transform: none; } }
+/* As in looks.css: reduced motion keeps the opening itself, without the flash, spinning rays, candlelight and petals. */
 @media (prefers-reduced-motion: reduce) {
-  .ry-wrap *, .ry-wrap.open * { transition: none !important; animation: none !important; }
+  .ry-wrap .ry-burst > *, .ry-wrap .ry-glow, .ry-wrap .ry-petals i { animation: none !important; }
 }
 
 /* The palace behind the page header, melting into the page colour: its curtains frame the two ends and its chandelier

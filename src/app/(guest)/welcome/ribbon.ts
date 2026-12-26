@@ -125,7 +125,6 @@ export function tieRibbon(canvas: HTMLCanvasElement, halves: [HTMLElement, HTMLE
     snap() {
       if (broken) return;
       broken = true;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { cut = true; draw(); return; }
       halves.forEach((el) => { el.style.visibility = "visible"; });
       // Tension released: both sides recoil away from the break.
       strands.forEach((s) => s.pts.forEach((p, i) => { const t = Math.max(0, 1 - Math.abs(i - s.knot) / 30); p.px = p.x - s.side * 1.6 * t; p.py = p.y + 1.3 * t; }));
